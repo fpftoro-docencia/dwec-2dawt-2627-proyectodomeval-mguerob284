@@ -1,0 +1,90 @@
+name: Publicar versión (Release)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  comprobar:
+    name: Comprobar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24 con caché de npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias del proyecto
+        run: npm ci
+
+      - name: Comprobar reglas de estilo y código con ESLint
+        run: npm run lint
+
+      - name: Comprobar formato del código con Prettier
+        run: npm run format:check
+
+      - name: Ejecutar pruebas unitarias y de integración
+        run: npm test
+
+  humo:
+    name: Humo
+    needs: comprobar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24 con caché de npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias del proyecto
+        run: npm ci
+
+      - name: Instalar navegador Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar prueba de humo contra producción
+        env:
+          BASE_URL: https://pokememories.vercel.app
+        run: npx playwright test e2e/humo.spec.js
+
+  release:
+    name: Release
+    needs: humo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24 con caché de npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias del proyecto
+        run: npm ci
+
+      - name: Construir la web en dist/
+        run: npm run build
+
+      - name: Comprimir la web construida en un archivo ZIP
+        run: |
+          cd dist
+          zip -r "../pokememories-${{ github.ref_name }}.zip" .
+
+      - name: Crear Release en GitHub con el archivo ZIP adjunto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "pokememories-${{ github.ref_name }}.zip" --generate-notes
