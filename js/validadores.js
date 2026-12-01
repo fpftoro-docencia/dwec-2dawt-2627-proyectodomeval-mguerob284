@@ -462,11 +462,30 @@ export function validarMovimientoClave(valor) {
 }
 
 /**
+ * Valida un ataque opcional del Move Set de un Pokémon (vacío o entre 2 y 30 caracteres).
+ * @param {string} valor
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarAtaqueOpcional('Rayo'); // { valido: true }
+ * validarAtaqueOpcional(''); // { valido: true }
+ */
+export function validarAtaqueOpcional(valor) {
+  if (!valor || typeof valor !== 'string' || !valor.trim()) {
+    return { valido: true };
+  }
+  const limpio = valor.trim();
+  if (limpio.length < 2 || limpio.length > 30) {
+    return { valido: false, motivo: 'Cada ataque debe tener entre 2 y 30 caracteres' };
+  }
+  return { valido: true };
+}
+
+/**
  * Valida la estructura completa de un equipo Pokémon (de 1 a 6 miembros válidos).
  * @param {Array<Object>} equipo
  * @returns {ResultadoValidacion}
  * @example
- * validarEquipoPokemon([{ mote: 'Pikachu', nivel: 55, movimientoClave: 'Rayo' }]);
+ * validarEquipoPokemon([{ mote: 'Pikachu', nivel: 55, moveSet: ['Rayo'] }]);
  */
 export function validarEquipoPokemon(equipo) {
   if (!Array.isArray(equipo) || equipo.length < 1 || equipo.length > 6) {
@@ -477,11 +496,17 @@ export function validarEquipoPokemon(equipo) {
     if (!miembro || typeof miembro !== 'object') {
       return { valido: false, motivo: 'Hay un Pokémon con datos incompletos en el equipo' };
     }
-    const comprobaciones = [
-      validarMotePokemon(miembro.mote),
-      validarNivelPokemon(miembro.nivel),
-      validarMovimientoClave(miembro.movimientoClave),
-    ];
+    const comprobaciones = [validarMotePokemon(miembro.mote), validarNivelPokemon(miembro.nivel)];
+    if (Array.isArray(miembro.moveSet)) {
+      if (miembro.moveSet.length > 4) {
+        return { valido: false, motivo: 'El Move Set puede tener como máximo 4 ataques' };
+      }
+      miembro.moveSet.forEach((ataque) => {
+        comprobaciones.push(validarAtaqueOpcional(ataque));
+      });
+    } else if (miembro.movimientoClave !== undefined) {
+      comprobaciones.push(validarMovimientoClave(miembro.movimientoClave));
+    }
     if (miembro.estado !== undefined) {
       comprobaciones.push(validarEstadoPokemon(miembro.estado));
     }
@@ -577,4 +602,5 @@ export const validadores = {
   nivelPokemon: validarNivelPokemon,
   estadoPokemon: validarEstadoPokemon,
   movimientoClave: validarMovimientoClave,
+  ataqueOpcional: validarAtaqueOpcional,
 };

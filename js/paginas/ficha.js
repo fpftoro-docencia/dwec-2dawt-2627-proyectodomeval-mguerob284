@@ -350,11 +350,20 @@ export function iniciarFicha({
     const especie = datos.especie || (!tieneMote ? datos.mote : '') || '';
     const mote = tieneMote ? datos.mote || '' : '';
 
+    const ataques = Array.isArray(datos.moveSet)
+      ? datos.moveSet
+      : datos.movimientoClave
+        ? [datos.movimientoClave]
+        : [];
+
     const campos = [
       { clave: 'especie', valor: especie },
       { clave: 'mote', valor: mote },
       { clave: 'nivel', valor: datos.nivel ?? '' },
-      { clave: 'movimiento', valor: datos.movimientoClave ?? '' },
+      { clave: 'ataque1', valor: ataques[0] ?? '' },
+      { clave: 'ataque2', valor: ataques[1] ?? '' },
+      { clave: 'ataque3', valor: ataques[2] ?? '' },
+      { clave: 'ataque4', valor: ataques[3] ?? '' },
     ];
 
     for (const { clave, valor } of campos) {
@@ -732,39 +741,46 @@ export function iniciarFicha({
       // Requisito 17: lectura con FormData (`get` y `getAll` para los grupos dinámicos)
       const datosFormulario = new FormData(formulario);
 
+      const especiesEquipo = datosFormulario.getAll('pokemonEspecie');
+      const nivelesEquipo = datosFormulario.getAll('pokemonNivel');
+      const ataques1 = datosFormulario.getAll('pokemonAtaque1');
+      const ataques2 = datosFormulario.getAll('pokemonAtaque2');
+      const ataques3 = datosFormulario.getAll('pokemonAtaque3');
+      const ataques4 = datosFormulario.getAll('pokemonAtaque4');
+
       const filasEquipo = Array.from(listaEquipo.querySelectorAll('[data-fila-pokemon]'));
-      const equipo = filasEquipo.map((fila) => {
-        const inputEspecie = fila.querySelector('input[data-campo="especie"]');
+      const equipo = filasEquipo.map((fila, indice) => {
         const checkMote = fila.querySelector('input[data-campo="tieneMote"]');
         const inputMote = fila.querySelector('input[data-campo="mote"]');
-        const inputNivel = fila.querySelector('input[data-campo="nivel"]');
-        const inputMovimiento = fila.querySelector('input[data-campo="movimiento"]');
 
-        const especie = String(inputEspecie?.value || inputMote?.value || '').trim();
+        const especie = String(especiesEquipo[indice] ?? '').trim();
         const tieneMote = Boolean(checkMote?.checked);
         const mote = tieneMote ? String(inputMote?.value || '').trim() : '';
+        const moveSet = [ataques1[indice], ataques2[indice], ataques3[indice], ataques4[indice]]
+          .map((ataque) => String(ataque ?? '').trim())
+          .filter(Boolean);
 
         return {
           especie,
           tieneMote,
           mote: tieneMote && mote ? mote : especie,
-          nivel: Number(inputNivel?.value || 1),
-          movimientoClave: String(inputMovimiento?.value || '').trim(),
+          nivel: Number(nivelesEquipo[indice] ?? 1),
+          moveSet,
         };
       });
 
       const huboLeyendasCaidas = datosFormulario.get('huboLeyendasCaidas') !== null;
+      const especiesLeyendas = datosFormulario.getAll('leyendaEspecie');
+      const nivelesLeyendas = datosFormulario.getAll('leyendaNivel');
+      const hazanasLeyendas = datosFormulario.getAll('leyendaHazana');
       const filasLeyendas = huboLeyendasCaidas
         ? Array.from(listaLeyendas.querySelectorAll('[data-fila-leyenda]'))
         : [];
-      const leyendasCaidas = filasLeyendas.map((fila) => {
-        const inputEspecie = fila.querySelector('input[data-campo="especie"]');
+      const leyendasCaidas = filasLeyendas.map((fila, indice) => {
         const checkMote = fila.querySelector('input[data-campo="tieneMote"]');
         const inputMote = fila.querySelector('input[data-campo="mote"]');
-        const inputNivel = fila.querySelector('input[data-campo="nivel"]');
-        const inputHazana = fila.querySelector('input[data-campo="hazana"]');
 
-        const especie = String(inputEspecie?.value || inputMote?.value || '').trim();
+        const especie = String(especiesLeyendas[indice] ?? '').trim();
         const tieneMote = Boolean(checkMote?.checked);
         const mote = tieneMote ? String(inputMote?.value || '').trim() : '';
 
@@ -772,8 +788,8 @@ export function iniciarFicha({
           especie,
           tieneMote,
           mote: tieneMote && mote ? mote : especie,
-          nivel: Number(inputNivel?.value || 1),
-          hazana: String(inputHazana?.value || '').trim(),
+          nivel: Number(nivelesLeyendas[indice] ?? 1),
+          hazana: String(hazanasLeyendas[indice] ?? '').trim(),
         };
       });
 

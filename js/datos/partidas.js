@@ -10,7 +10,8 @@ const PREFIJO_CLAVE_PARTIDAS = 'PokeMemories_partidas_';
  * @typedef {Object} MiembroEquipo
  * @property {string} mote - Mote o especie del Pokémon campeón.
  * @property {number} nivel - Nivel final en la partida (1 a 100).
- * @property {string} movimientoClave - Movimiento insignia recordado.
+ * @property {string[]} [moveSet] - Lista opcional de hasta 4 ataques del Pokémon.
+ * @property {string} [movimientoClave] - Movimiento insignia (compatibilidad con versiones previas).
  */
 
 /**
@@ -88,11 +89,22 @@ export function normalizarPartida(datos = {}) {
         ? miembro.tieneMote
         : mote && especie && mote.toLowerCase() !== especie.toLowerCase(),
     );
+    const moveSet = Array.isArray(miembro?.moveSet)
+      ? miembro.moveSet
+          .map((ataque) => String(ataque ?? '').trim())
+          .filter(Boolean)
+          .slice(0, 4)
+      : miembro?.movimientoClave
+        ? [String(miembro.movimientoClave).trim()].filter(Boolean)
+        : [];
     const obj = {
       mote: tieneMote && mote ? mote : especie,
       nivel: Number(miembro?.nivel ?? 1),
-      movimientoClave: String(miembro?.movimientoClave ?? '').trim(),
+      moveSet,
     };
+    if (miembro?.movimientoClave !== undefined) {
+      obj.movimientoClave = String(miembro.movimientoClave).trim();
+    }
     if (miembro?.especie !== undefined || tieneMote) {
       obj.especie = especie;
       obj.tieneMote = tieneMote;

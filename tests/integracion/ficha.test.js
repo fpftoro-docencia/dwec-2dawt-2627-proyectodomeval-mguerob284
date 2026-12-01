@@ -147,11 +147,12 @@ describe('Integración: Ficha de recuerdo (ficha.html)', () => {
     escribir(document.getElementById('tiempo-juego'), '45:30');
     escribir(document.getElementById('id-entrenador'), '00151-7');
 
-    // Rellenar Pokémon del equipo
+    // Rellenar Pokémon del equipo (con Move Set opcional)
     const filaEquipo = document.querySelector('[data-fila-pokemon]');
     escribir(filaEquipo.querySelector('input[data-campo="especie"]'), 'Typhlosion');
     escribir(filaEquipo.querySelector('input[name="pokemonNivel"]'), '65');
-    escribir(filaEquipo.querySelector('input[name="pokemonMovimiento"]'), 'Lanzallamas');
+    escribir(filaEquipo.querySelector('input[name="pokemonAtaque1"]'), 'Lanzallamas');
+    escribir(filaEquipo.querySelector('input[name="pokemonAtaque2"]'), 'Estallido');
 
     const form = document.getElementById('form-partida');
     form.requestSubmit();
@@ -174,7 +175,7 @@ describe('Integración: Ficha de recuerdo (ficha.html)', () => {
         {
           mote: 'Typhlosion',
           nivel: 65,
-          movimientoClave: 'Lanzallamas',
+          moveSet: ['Lanzallamas', 'Estallido'],
         },
       ],
     });

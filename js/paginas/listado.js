@@ -60,10 +60,12 @@ export function formatearNombrePokemon(pokemon) {
 function textoBuscablePartida(partida) {
   const motes = Array.isArray(partida.equipo)
     ? partida.equipo
-        .map(
-          (miembro) =>
-            `${miembro.especie || ''} ${miembro.mote || ''} ${miembro.movimientoClave || ''}`,
-        )
+        .map((miembro) => {
+          const ataques = Array.isArray(miembro.moveSet)
+            ? miembro.moveSet.join(' ')
+            : miembro.movimientoClave || '';
+          return `${miembro.especie || ''} ${miembro.mote || ''} ${ataques}`;
+        })
         .join(' ')
     : '';
   const leyendas = Array.isArray(partida.leyendasCaidas)
@@ -142,7 +144,13 @@ function crearTarjetaPartida(plantilla, partida, doc) {
       const item = doc.createElement('li');
       item.className = 'badge bg-light text-dark border';
       item.textContent = `${formatearNombrePokemon(miembro)} lvl.${miembro.nivel}`;
-      item.title = `Movimiento clave: ${miembro.movimientoClave}`;
+      const ataques = Array.isArray(miembro.moveSet)
+        ? miembro.moveSet.filter(Boolean)
+        : miembro.movimientoClave
+          ? [miembro.movimientoClave]
+          : [];
+      item.title =
+        ataques.length > 0 ? `Move Set: ${ataques.join(' · ')}` : 'Sin Move Set registrado';
       return item;
     });
     listaEquipo.replaceChildren(...chips);
