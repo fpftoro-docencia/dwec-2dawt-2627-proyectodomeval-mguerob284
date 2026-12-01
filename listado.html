@@ -143,59 +143,32 @@
           ></button>
         </div>
 
-        <ul class="nav nav-tabs mb-3" role="tablist" id="detalle-tabs">
-          <li class="nav-item" role="presentation">
-            <button
-              type="button"
-              class="nav-link active"
-              role="tab"
-              aria-selected="true"
-              aria-controls="panel-resumen"
-              data-tab="resumen"
-            >
-              📋 Resumen y Move Set
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              type="button"
-              class="nav-link"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-notas"
-              data-tab="notas"
-            >
-              📖 Buenos recuerdos / Notas
-            </button>
-          </li>
-        </ul>
+        <dl class="row small text-muted mb-3">
+          <dt class="col-4 col-sm-3">Victoria</dt>
+          <dd class="col-8 col-sm-9 mb-1" id="detalle-fecha"></dd>
+          <dt class="col-4 col-sm-3">Tiempo</dt>
+          <dd class="col-8 col-sm-9 mb-1" id="detalle-tiempo"></dd>
+          <dt class="col-4 col-sm-3">ID Entrenador</dt>
+          <dd class="col-8 col-sm-9 mb-0" id="detalle-id-entrenador"></dd>
+        </dl>
 
-        <div id="panel-resumen" role="tabpanel">
-          <dl class="row small text-muted mb-3">
-            <dt class="col-4 col-sm-3">Victoria</dt>
-            <dd class="col-8 col-sm-9 mb-1" id="detalle-fecha"></dd>
-            <dt class="col-4 col-sm-3">Tiempo</dt>
-            <dd class="col-8 col-sm-9 mb-1" id="detalle-tiempo"></dd>
-            <dt class="col-4 col-sm-3">ID Entrenador</dt>
-            <dd class="col-8 col-sm-9 mb-0" id="detalle-id-entrenador"></dd>
-          </dl>
-
-          <div class="mb-3">
-            <h3 class="h6 fw-bold mb-2">⚔️ Equipo campeón y Move Set</h3>
-            <ul id="detalle-equipo" class="list-unstyled d-flex flex-column gap-2 mb-0"></ul>
-          </div>
-
-          <div id="detalle-bloque-leyendas" class="bloque-leyenda-caida rounded p-3 small" hidden>
-            <p id="detalle-leyendas-titulo" class="fw-semibold mb-1"></p>
-            <ul id="detalle-leyendas" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
-          </div>
+        <div class="mb-3">
+          <h3 class="h6 fw-bold mb-2">⚔️ Equipo campeón y Move Set</h3>
+          <ul id="detalle-equipo" class="list-unstyled d-flex flex-column gap-2 mb-0"></ul>
         </div>
 
-        <div id="panel-notas" role="tabpanel" hidden>
-          <div class="bloque-notas-aventura rounded p-3">
-            <h3 class="h6 fw-bold mb-2">📖 Buenos recuerdos / Notas de la aventura</h3>
-            <p id="detalle-notas-texto" class="mb-0"></p>
-          </div>
+        <div
+          id="detalle-bloque-leyendas"
+          class="bloque-leyenda-caida rounded p-3 small mb-3"
+          hidden
+        >
+          <p id="detalle-leyendas-titulo" class="fw-semibold mb-1"></p>
+          <ul id="detalle-leyendas" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
+        </div>
+
+        <div class="bloque-notas-aventura rounded p-3">
+          <h3 class="h6 fw-bold mb-2">📖 Buenos recuerdos / Notas de la aventura</h3>
+          <p id="detalle-notas-texto" class="mb-0"></p>
         </div>
 
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">

@@ -255,11 +255,6 @@ describe('Integración: Listado de recuerdos (listado.html)', () => {
     document.querySelector('button[data-accion="ver"]').click();
     expect(document.getElementById('detalle-equipo').textContent).toContain('Rayo');
     expect(document.getElementById('detalle-equipo').textContent).toContain('Ataque Rápido');
-    expect(document.getElementById('panel-notas').hidden).toBe(true);
-
-    document.querySelector('button[data-tab="notas"]').click();
-    expect(document.getElementById('panel-resumen').hidden).toBe(true);
-    expect(document.getElementById('panel-notas').hidden).toBe(false);
     expect(document.getElementById('detalle-notas-texto').textContent).toBe(
       'La medalla 7 me costó bastante por el mal equipo que llevaba',
     );

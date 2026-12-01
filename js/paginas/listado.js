@@ -385,28 +385,8 @@ export function iniciarListado({
 
   // Delegación de eventos en el listado para «Ver» y «Borrar» (Requisito 15 y 20)
   const dialogoDetalle = doc.getElementById('dialogo-detalle');
-  const detalleTabs = doc.getElementById('detalle-tabs');
   const btnCerrarDetalle = doc.getElementById('btn-cerrar-detalle');
   const btnCerrarDetalleX = doc.getElementById('btn-cerrar-detalle-x');
-
-  /**
-   * Activa una pestaña del diálogo de detalle ('resumen' o 'notas').
-   * @param {string} pestana
-   */
-  function activarPestanaDetalle(pestana) {
-    const panelResumen = doc.getElementById('panel-resumen');
-    const panelNotas = doc.getElementById('panel-notas');
-    if (panelResumen) panelResumen.hidden = pestana !== 'resumen';
-    if (panelNotas) panelNotas.hidden = pestana !== 'notas';
-
-    if (detalleTabs) {
-      detalleTabs.querySelectorAll('button[data-tab]').forEach((boton) => {
-        const activa = boton.dataset.tab === pestana;
-        boton.classList.toggle('active', activa);
-        boton.setAttribute('aria-selected', String(activa));
-      });
-    }
-  }
 
   /**
    * Rellena el diálogo modal con el resumen completo, Move Set, Leyendas Caídas y Notas.
@@ -527,8 +507,6 @@ export function iniciarListado({
     if (btnEditar) {
       btnEditar.setAttribute('href', `ficha.html?id=${encodeURIComponent(partida.id)}`);
     }
-
-    activarPestanaDetalle('resumen');
   }
 
   listaContenedor.addEventListener('click', (evento) => {
@@ -554,14 +532,6 @@ export function iniciarListado({
     }
     abrirDialogo(dialogoBorrar);
   });
-
-  if (detalleTabs) {
-    detalleTabs.addEventListener('click', (evento) => {
-      const botonTab = evento.target.closest('button[data-tab]');
-      if (!botonTab) return;
-      activarPestanaDetalle(botonTab.dataset.tab);
-    });
-  }
 
   if (btnCerrarDetalle && dialogoDetalle) {
     btnCerrarDetalle.addEventListener('click', () => cerrarDialogo(dialogoDetalle));

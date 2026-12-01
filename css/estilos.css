@@ -177,6 +177,8 @@ fieldset legend {
 
 .dialogo-detalle {
   max-width: 42rem;
+  max-height: 88vh;
+  overflow-y: auto;
   width: calc(100% - 2rem);
   word-break: break-word;
   overflow-wrap: anywhere;
