@@ -35,6 +35,7 @@ const PREFIJO_CLAVE_PARTIDAS = 'PokeMemories_partidas_';
  * @property {boolean} huboLeyendasCaidas - Indica si la partida incluye homenaje a caídos.
  * @property {LeyendaCaida[]} leyendasCaidas - Pokémon caídos en la aventura (vacío si no hubo).
  * @property {MiembroEquipo[]} equipo - Lista de 1 a 6 Pokémon campeones registrados.
+ * @property {string} [notasAventura] - Buenos recuerdos o notas opcionales de la aventura.
  * @property {string} fechaCreacion - Marca de tiempo ISO de creación.
  * @property {string} fechaActualizacion - Marca de tiempo ISO de última edición.
  */
@@ -146,6 +147,7 @@ export function normalizarPartida(datos = {}) {
     huboLeyendasCaidas,
     leyendasCaidas,
     equipo,
+    notasAventura: String(datos.notasAventura ?? '').trim(),
   };
 }
 

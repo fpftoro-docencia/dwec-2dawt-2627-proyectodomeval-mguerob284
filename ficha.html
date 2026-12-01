@@ -287,6 +287,30 @@
             <div id="lista-leyendas"></div>
           </div>
 
+          <hr class="my-4" />
+
+          <div class="mb-3">
+            <label for="notas-aventura" class="form-label fw-semibold">
+              📖 Buenos recuerdos / Notas de la aventura
+              <span class="text-muted fw-normal small">(opcional)</span>
+            </label>
+            <textarea
+              id="notas-aventura"
+              name="notasAventura"
+              class="form-control"
+              rows="3"
+              maxlength="600"
+              placeholder="Ej. La medalla 7 me costó bastante por el mal equipo que llevaba, o avancé mucho pero se me apagó la DS y no guardé..."
+              data-validar="notasAventura"
+              aria-describedby="ayuda-notas error-notas"
+            ></textarea>
+            <div class="form-text small" id="ayuda-notas">
+              Espacio libre para anécdotas, momentos épicos o hazañas de tus Pokémon (máximo 600
+              caracteres)
+            </div>
+            <div class="invalid-feedback" id="error-notas"></div>
+          </div>
+
           <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <a href="listado.html" class="btn btn-outline-secondary">Cancelar</a>
             <button type="submit" id="btn-guardar-partida" class="btn btn-primary fw-bold">

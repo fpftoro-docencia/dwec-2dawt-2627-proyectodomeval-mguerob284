@@ -85,7 +85,31 @@ function textoBuscablePartida(partida) {
     modalidades,
     motes,
     leyendas,
+    partida.notasAventura || '',
   ].join(' ');
+}
+
+/**
+ * Devuelve el título singular o plural del bloque de Leyendas Caídas.
+ * @param {number} total
+ * @returns {string}
+ */
+export function tituloLeyendasCaidas(total) {
+  return total === 1
+    ? '🕯️ Leyendas Caídas · "En nuestro corazón estará..."'
+    : '🕯️ Leyendas Caídas · "En nuestros corazones estarán..."';
+}
+
+/**
+ * Obtiene la lista de ataques de un Pokémon, manteniendo compatibilidad con `movimientoClave`.
+ * @param {Object} miembro
+ * @returns {string[]}
+ */
+function obtenerAtaquesMiembro(miembro) {
+  if (Array.isArray(miembro?.moveSet)) {
+    return miembro.moveSet.filter(Boolean);
+  }
+  return miembro?.movimientoClave ? [miembro.movimientoClave] : [];
 }
 
 /**
@@ -144,11 +168,7 @@ function crearTarjetaPartida(plantilla, partida, doc) {
       const item = doc.createElement('li');
       item.className = 'badge bg-light text-dark border';
       item.textContent = `${formatearNombrePokemon(miembro)} lvl.${miembro.nivel}`;
-      const ataques = Array.isArray(miembro.moveSet)
-        ? miembro.moveSet.filter(Boolean)
-        : miembro.movimientoClave
-          ? [miembro.movimientoClave]
-          : [];
+      const ataques = obtenerAtaquesMiembro(miembro);
       item.title =
         ataques.length > 0 ? `Move Set: ${ataques.join(' · ')}` : 'Sin Move Set registrado';
       return item;
@@ -157,6 +177,7 @@ function crearTarjetaPartida(plantilla, partida, doc) {
   }
 
   const bloqueLeyendas = fragmento.querySelector('[data-bloque="leyendas"]');
+  const tituloLeyendas = fragmento.querySelector('[data-campo="leyendasTitulo"]');
   const listaLeyendas = fragmento.querySelector('[data-campo="leyendasCaidas"]');
   if (bloqueLeyendas && listaLeyendas) {
     const tieneLeyendas =
@@ -165,10 +186,13 @@ function crearTarjetaPartida(plantilla, partida, doc) {
       partida.leyendasCaidas.length > 0;
     bloqueLeyendas.hidden = !tieneLeyendas;
     if (tieneLeyendas) {
+      if (tituloLeyendas) {
+        tituloLeyendas.textContent = tituloLeyendasCaidas(partida.leyendasCaidas.length);
+      }
       const itemsLeyendas = partida.leyendasCaidas.map((leyenda) => {
         const item = doc.createElement('li');
         const nombre = doc.createElement('strong');
-        nombre.textContent = `★ ${formatearNombrePokemon(leyenda)} (lvl.${leyenda.nivel})`;
+        nombre.textContent = `★ ${formatearNombrePokemon(leyenda)} lvl.${leyenda.nivel}`;
         item.append(nombre, ` — ${leyenda.hazana}`);
         return item;
       });
@@ -176,6 +200,11 @@ function crearTarjetaPartida(plantilla, partida, doc) {
     } else {
       listaLeyendas.replaceChildren();
     }
+  }
+
+  const botonVer = fragmento.querySelector('[data-accion="ver"]');
+  if (botonVer) {
+    botonVer.dataset.id = partida.id;
   }
 
   const enlaceEditar = fragmento.querySelector('[data-accion="editar"]');
@@ -354,8 +383,168 @@ export function iniciarListado({
     });
   }
 
-  // Delegación de eventos en el listado para el botón «Borrar» (Requisito 15 y 20)
+  // Delegación de eventos en el listado para «Ver» y «Borrar» (Requisito 15 y 20)
+  const dialogoDetalle = doc.getElementById('dialogo-detalle');
+  const detalleTabs = doc.getElementById('detalle-tabs');
+  const btnCerrarDetalle = doc.getElementById('btn-cerrar-detalle');
+  const btnCerrarDetalleX = doc.getElementById('btn-cerrar-detalle-x');
+
+  /**
+   * Activa una pestaña del diálogo de detalle ('resumen' o 'notas').
+   * @param {string} pestana
+   */
+  function activarPestanaDetalle(pestana) {
+    const panelResumen = doc.getElementById('panel-resumen');
+    const panelNotas = doc.getElementById('panel-notas');
+    if (panelResumen) panelResumen.hidden = pestana !== 'resumen';
+    if (panelNotas) panelNotas.hidden = pestana !== 'notas';
+
+    if (detalleTabs) {
+      detalleTabs.querySelectorAll('button[data-tab]').forEach((boton) => {
+        const activa = boton.dataset.tab === pestana;
+        boton.classList.toggle('active', activa);
+        boton.setAttribute('aria-selected', String(activa));
+      });
+    }
+  }
+
+  /**
+   * Rellena el diálogo modal con el resumen completo, Move Set, Leyendas Caídas y Notas.
+   * @param {Object} partida
+   */
+  function rellenarDetallePartida(partida) {
+    const poner = (id, texto) => {
+      const el = doc.getElementById(id);
+      if (el) el.textContent = texto;
+    };
+
+    const img = doc.getElementById('detalle-caratula');
+    if (img) {
+      img.setAttribute('src', obtenerCaratulaEdicion(partida.edicion));
+      img.setAttribute('alt', `Carátula de Pokémon ${partida.edicion}`);
+    }
+
+    poner('detalle-codigo', partida.codigoRegistro);
+    poner('detalle-titulo', partida.titulo);
+    poner('detalle-fecha', partida.fechaVictoria);
+    poner('detalle-tiempo', `${partida.tiempoJuego} h`);
+    poner('detalle-id-entrenador', partida.idEntrenador || partida.licenciaEntrenador || '');
+
+    const badgeEdicion = doc.getElementById('detalle-edicion');
+    if (badgeEdicion) {
+      badgeEdicion.textContent = partida.edicion;
+      const tema = obtenerTemaEdicion(partida.edicion);
+      if (tema) {
+        badgeEdicion.className = 'badge badge-edicion';
+        badgeEdicion.dataset.edicionTema = tema;
+      } else {
+        badgeEdicion.className = 'badge bg-primary';
+        delete badgeEdicion.dataset.edicionTema;
+      }
+    }
+
+    const badgeModalidad = doc.getElementById('detalle-modalidad');
+    if (badgeModalidad) {
+      const esLocke =
+        partida.tipoPartida === 'Locke' &&
+        Array.isArray(partida.modalidadesLocke) &&
+        partida.modalidadesLocke.length > 0;
+      badgeModalidad.textContent = esLocke
+        ? `🔥 Locke · ${partida.modalidadesLocke.join(' + ')}`
+        : '🎮 Clásica';
+      badgeModalidad.className = esLocke ? 'badge bg-danger' : 'badge bg-secondary';
+    }
+
+    const detalleEquipo = doc.getElementById('detalle-equipo');
+    if (detalleEquipo && Array.isArray(partida.equipo)) {
+      const filas = partida.equipo.map((miembro) => {
+        const li = doc.createElement('li');
+        li.className = 'border rounded p-2 bg-light';
+
+        const cabecera = doc.createElement('div');
+        cabecera.className = 'fw-semibold small mb-1';
+        cabecera.textContent = `${formatearNombrePokemon(miembro)} lvl.${miembro.nivel}`;
+
+        const ataques = obtenerAtaquesMiembro(miembro);
+        const listaAtaques = doc.createElement('div');
+        listaAtaques.className = 'd-flex flex-wrap gap-1';
+
+        if (ataques.length > 0) {
+          ataques.forEach((ataque) => {
+            const chip = doc.createElement('span');
+            chip.className = 'badge bg-white text-dark border';
+            chip.textContent = ataque;
+            listaAtaques.append(chip);
+          });
+        } else {
+          const vacio = doc.createElement('span');
+          vacio.className = 'text-muted small';
+          vacio.textContent = 'Sin ataques registrados';
+          listaAtaques.append(vacio);
+        }
+
+        li.append(cabecera, listaAtaques);
+        return li;
+      });
+      detalleEquipo.replaceChildren(...filas);
+    }
+
+    const bloqueLeyendas = doc.getElementById('detalle-bloque-leyendas');
+    const listaLeyendas = doc.getElementById('detalle-leyendas');
+    const tituloLeyendas = doc.getElementById('detalle-leyendas-titulo');
+    if (bloqueLeyendas && listaLeyendas) {
+      const tieneLeyendas =
+        Boolean(partida.huboLeyendasCaidas) &&
+        Array.isArray(partida.leyendasCaidas) &&
+        partida.leyendasCaidas.length > 0;
+      bloqueLeyendas.hidden = !tieneLeyendas;
+      if (tieneLeyendas) {
+        if (tituloLeyendas) {
+          tituloLeyendas.textContent = tituloLeyendasCaidas(partida.leyendasCaidas.length);
+        }
+        const items = partida.leyendasCaidas.map((leyenda) => {
+          const item = doc.createElement('li');
+          const nombre = doc.createElement('strong');
+          nombre.textContent = `★ ${formatearNombrePokemon(leyenda)} lvl.${leyenda.nivel}`;
+          item.append(nombre, ` — ${leyenda.hazana}`);
+          return item;
+        });
+        listaLeyendas.replaceChildren(...items);
+      } else {
+        listaLeyendas.replaceChildren();
+      }
+    }
+
+    const notasTexto = doc.getElementById('detalle-notas-texto');
+    if (notasTexto) {
+      const texto = String(partida.notasAventura || '').trim();
+      notasTexto.textContent =
+        texto || 'Aún no has escrito notas o buenos recuerdos para esta aventura';
+      notasTexto.classList.toggle('text-muted', !texto);
+    }
+
+    const btnEditar = doc.getElementById('detalle-btn-editar');
+    if (btnEditar) {
+      btnEditar.setAttribute('href', `ficha.html?id=${encodeURIComponent(partida.id)}`);
+    }
+
+    activarPestanaDetalle('resumen');
+  }
+
   listaContenedor.addEventListener('click', (evento) => {
+    const botonVer = evento.target.closest('button[data-accion="ver"]');
+    if (botonVer && dialogoDetalle) {
+      const id = botonVer.dataset.id;
+      const partida = obtenerPartidas(sesion.nombreUsuario, almacenPartidas).find(
+        (p) => p.id === id,
+      );
+      if (partida) {
+        rellenarDetallePartida(partida);
+        abrirDialogo(dialogoDetalle);
+      }
+      return;
+    }
+
     const botonBorrar = evento.target.closest('button[data-accion="borrar"]');
     if (!botonBorrar || !dialogoBorrar) return;
 
@@ -365,6 +554,21 @@ export function iniciarListado({
     }
     abrirDialogo(dialogoBorrar);
   });
+
+  if (detalleTabs) {
+    detalleTabs.addEventListener('click', (evento) => {
+      const botonTab = evento.target.closest('button[data-tab]');
+      if (!botonTab) return;
+      activarPestanaDetalle(botonTab.dataset.tab);
+    });
+  }
+
+  if (btnCerrarDetalle && dialogoDetalle) {
+    btnCerrarDetalle.addEventListener('click', () => cerrarDialogo(dialogoDetalle));
+  }
+  if (btnCerrarDetalleX && dialogoDetalle) {
+    btnCerrarDetalleX.addEventListener('click', () => cerrarDialogo(dialogoDetalle));
+  }
 
   if (btnCancelarBorrado && dialogoBorrar) {
     btnCancelarBorrado.addEventListener('click', () => {

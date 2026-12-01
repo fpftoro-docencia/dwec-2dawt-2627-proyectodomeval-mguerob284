@@ -128,6 +128,7 @@ export function iniciarFicha({
   const contadorLeyendas = doc.getElementById('contador-leyendas');
   const btnAnadirLeyenda = doc.getElementById('btn-anadir-leyenda');
   const plantillaLeyenda = doc.getElementById('plantilla-leyenda-caida');
+  const campoNotas = doc.getElementById('notas-aventura');
   const btnGuardar = doc.getElementById('btn-guardar-partida');
 
   if (!formulario || !listaEquipo || !plantillaPokemon) return;
@@ -595,6 +596,9 @@ export function iniciarFicha({
     campoTiempo.value = partidaEditada.tiempoJuego;
     campoIdEntrenador.value =
       partidaEditada.idEntrenador || partidaEditada.licenciaEntrenador || '';
+    if (campoNotas) {
+      campoNotas.value = partidaEditada.notasAventura || '';
+    }
 
     const esLocke = partidaEditada.tipoPartida === 'Locke';
     if (radioClasica) radioClasica.checked = !esLocke;
@@ -812,6 +816,7 @@ export function iniciarFicha({
         huboLeyendasCaidas,
         leyendasCaidas,
         equipo,
+        notasAventura: String(datosFormulario.get('notasAventura') || ''),
       };
 
       if (partidaEditada) {

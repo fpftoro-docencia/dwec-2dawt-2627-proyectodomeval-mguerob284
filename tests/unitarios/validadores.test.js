@@ -23,6 +23,7 @@ import {
   validarAtaqueOpcional,
   validarEquipoPokemon,
   validarLeyendasCaidas,
+  validarNotasAventura,
   validadores,
 } from '../../js/validadores.js';
 
@@ -410,6 +411,13 @@ describe('Validadores de RegistroPartida (Sprint 2 · Requisito 13)', () => {
       expect(validarModalidadesLocke(['Vidalocke']).valido).toBe(true);
       expect(validarModalidadesLocke([]).valido).toBe(false);
       expect(validarModalidadesLocke(['InventadoLocke']).valido).toBe(false);
+    });
+
+    it('valida las notas opcionales de la aventura (máximo 600 caracteres)', () => {
+      expect(validarNotasAventura('').valido).toBe(true);
+      expect(validarNotasAventura('   ').valido).toBe(true);
+      expect(validarNotasAventura('La medalla 7 me costó mucho').valido).toBe(true);
+      expect(validarNotasAventura('A'.repeat(601)).valido).toBe(false);
     });
   });
 

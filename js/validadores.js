@@ -582,6 +582,27 @@ export function validarModalidadesLocke(modalidades) {
 }
 
 /**
+ * Valida las notas o recuerdos opcionales de la aventura (vacío o máximo 600 caracteres).
+ * @param {string} valor
+ * @returns {ResultadoValidacion}
+ * @example
+ * validarNotasAventura('La medalla 7 me costó mucho'); // { valido: true }
+ */
+export function validarNotasAventura(valor) {
+  if (!valor || typeof valor !== 'string' || !valor.trim()) {
+    return { valido: true };
+  }
+  const limpio = valor.trim();
+  if (limpio.length > 600) {
+    return {
+      valido: false,
+      motivo: 'Las notas de la aventura no pueden superar los 600 caracteres',
+    };
+  }
+  return { valido: true };
+}
+
+/**
  * Mapa centralizado de validadores de formato (patrón Estrategia) seleccionables por `data-validar`.
  * @type {Object.<string, Function>}
  */
@@ -603,4 +624,5 @@ export const validadores = {
   estadoPokemon: validarEstadoPokemon,
   movimientoClave: validarMovimientoClave,
   ataqueOpcional: validarAtaqueOpcional,
+  notasAventura: validarNotasAventura,
 };
