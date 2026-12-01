@@ -91,14 +91,19 @@
             </div>
 
             <div class="bloque-leyenda-caida rounded p-2 small mb-3" data-bloque="leyendas" hidden>
-              <p class="fw-semibold mb-1">🕯️ Leyendas Caídas · En nuestros corazones</p>
+              <p class="fw-semibold mb-1" data-campo="leyendasTitulo">
+                🕯️ Leyendas Caídas · "En nuestro corazón estará..."
+              </p>
               <ul
                 class="list-unstyled mb-0 d-flex flex-column gap-1"
                 data-campo="leyendasCaidas"
               ></ul>
             </div>
 
-            <div class="mt-auto pt-2 border-top d-flex justify-content-end gap-2">
+            <div class="mt-auto pt-2 border-top d-flex justify-content-end gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-accion="ver">
+                👁 Ver
+              </button>
               <a class="btn btn-outline-primary btn-sm" data-accion="editar">✏️ Editar</a>
               <button type="button" class="btn btn-outline-danger btn-sm" data-accion="borrar">
                 🗑️ Borrar
@@ -108,6 +113,72 @@
         </article>
       </div>
     </template>
+
+    <dialog
+      id="dialogo-detalle"
+      class="dialogo-detalle rounded border-0 shadow-lg p-0"
+      aria-labelledby="detalle-titulo"
+    >
+      <div class="p-4">
+        <div class="d-flex gap-3 align-items-start mb-3">
+          <img
+            id="detalle-caratula"
+            class="caratula-tarjeta rounded border shadow-sm"
+            src=""
+            alt=""
+          />
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-1">
+              <span id="detalle-codigo" class="badge bg-dark"></span>
+              <span id="detalle-edicion" class="badge"></span>
+            </div>
+            <h2 id="detalle-titulo" class="h4 fw-bold mb-1"></h2>
+            <span id="detalle-modalidad" class="badge"></span>
+          </div>
+          <button
+            type="button"
+            class="btn-close flex-shrink-0"
+            id="btn-cerrar-detalle-x"
+            aria-label="Cerrar ventana"
+          ></button>
+        </div>
+
+        <dl class="row small text-muted mb-3">
+          <dt class="col-4 col-sm-3">Victoria</dt>
+          <dd class="col-8 col-sm-9 mb-1" id="detalle-fecha"></dd>
+          <dt class="col-4 col-sm-3">Tiempo</dt>
+          <dd class="col-8 col-sm-9 mb-1" id="detalle-tiempo"></dd>
+          <dt class="col-4 col-sm-3">ID Entrenador</dt>
+          <dd class="col-8 col-sm-9 mb-0" id="detalle-id-entrenador"></dd>
+        </dl>
+
+        <div class="mb-3">
+          <h3 class="h6 fw-bold mb-2">⚔️ Equipo campeón y Move Set</h3>
+          <ul id="detalle-equipo" class="list-unstyled d-flex flex-column gap-2 mb-0"></ul>
+        </div>
+
+        <div
+          id="detalle-bloque-leyendas"
+          class="bloque-leyenda-caida rounded p-3 small mb-3"
+          hidden
+        >
+          <p id="detalle-leyendas-titulo" class="fw-semibold mb-1"></p>
+          <ul id="detalle-leyendas" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
+        </div>
+
+        <div class="bloque-notas-aventura rounded p-3">
+          <h3 class="h6 fw-bold mb-2">📖 Buenos recuerdos / Notas de la aventura</h3>
+          <p id="detalle-notas-texto" class="mb-0"></p>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a id="detalle-btn-editar" href="#" class="btn btn-outline-primary btn-sm">✏️ Editar</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-cerrar-detalle">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </dialog>
 
     <dialog
       id="dialogo-borrar"

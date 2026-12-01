@@ -169,15 +169,33 @@ fieldset legend {
   flex-shrink: 0 !important;
 }
 
-/* Diálogo nativo de confirmación */
+/* Diálogo nativo de confirmación y detalle */
 .dialogo-confirmacion {
   max-width: 28rem;
   width: calc(100% - 2rem);
 }
 
-.dialogo-confirmacion::backdrop {
+.dialogo-detalle {
+  max-width: 42rem;
+  max-height: 88vh;
+  overflow-y: auto;
+  width: calc(100% - 2rem);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-confirmacion::backdrop,
+.dialogo-detalle::backdrop {
   background-color: rgba(34, 34, 36, 0.55);
   backdrop-filter: blur(2px);
+}
+
+.bloque-notas-aventura {
+  background-color: #f8f9fa;
+  border-left: 3px solid var(--poke-blue);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 /* Carátulas visuales de ediciones (ficha y listado) */

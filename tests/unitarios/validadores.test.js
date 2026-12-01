@@ -20,8 +20,10 @@ import {
   validarNivelPokemon,
   validarEstadoPokemon,
   validarMovimientoClave,
+  validarAtaqueOpcional,
   validarEquipoPokemon,
   validarLeyendasCaidas,
+  validarNotasAventura,
   validadores,
 } from '../../js/validadores.js';
 
@@ -339,7 +341,7 @@ describe('Validadores de RegistroPartida (Sprint 2 · Requisito 13)', () => {
       expect(validarNivelPokemon(nivel)).toEqual({ valido: false, motivo: motivoEsperado });
     });
 
-    it('valida estado y movimiento clave', () => {
+    it('valida estado, movimiento clave y ataques opcionales de Move Set', () => {
       expect(validarEstadoPokemon('Campeón').valido).toBe(true);
       expect(validarEstadoPokemon('Leyenda Caída').valido).toBe(true);
       expect(validarEstadoPokemon('Debilitado').valido).toBe(false);
@@ -347,6 +349,12 @@ describe('Validadores de RegistroPartida (Sprint 2 · Requisito 13)', () => {
       expect(validarMovimientoClave('Rayo').valido).toBe(true);
       expect(validarMovimientoClave('').valido).toBe(false);
       expect(validarMovimientoClave('X').valido).toBe(false);
+
+      expect(validarAtaqueOpcional('').valido).toBe(true);
+      expect(validarAtaqueOpcional('   ').valido).toBe(true);
+      expect(validarAtaqueOpcional('Rayo').valido).toBe(true);
+      expect(validarAtaqueOpcional('X').valido).toBe(false);
+      expect(validarAtaqueOpcional('A'.repeat(31)).valido).toBe(false);
     });
 
     it('valida tamaño del equipo (mínimo 1, máximo 6) y contenido de cada miembro', () => {
@@ -359,6 +367,18 @@ describe('Validadores de RegistroPartida (Sprint 2 · Requisito 13)', () => {
 
       expect(validarEquipoPokemon([]).valido).toBe(false);
       expect(validarEquipoPokemon([miembroValido]).valido).toBe(true);
+      expect(
+        validarEquipoPokemon([{ mote: 'Pikachu', nivel: 55, moveSet: ['Rayo', 'Trueno'] }]).valido,
+      ).toBe(true);
+      expect(validarEquipoPokemon([{ mote: 'Pikachu', nivel: 55, moveSet: [] }]).valido).toBe(true);
+      expect(
+        validarEquipoPokemon([
+          { mote: 'Pikachu', nivel: 55, moveSet: ['A1', 'A2', 'A3', 'A4', 'A5'] },
+        ]).valido,
+      ).toBe(false);
+      expect(validarEquipoPokemon([{ mote: 'Pikachu', nivel: 55, moveSet: ['X'] }]).valido).toBe(
+        false,
+      );
       expect(validarEquipoPokemon(Array(6).fill(miembroValido)).valido).toBe(true);
       expect(validarEquipoPokemon(Array(7).fill(miembroValido)).valido).toBe(false);
       expect(validarEquipoPokemon([null]).valido).toBe(false);
@@ -391,6 +411,13 @@ describe('Validadores de RegistroPartida (Sprint 2 · Requisito 13)', () => {
       expect(validarModalidadesLocke(['Vidalocke']).valido).toBe(true);
       expect(validarModalidadesLocke([]).valido).toBe(false);
       expect(validarModalidadesLocke(['InventadoLocke']).valido).toBe(false);
+    });
+
+    it('valida las notas opcionales de la aventura (máximo 600 caracteres)', () => {
+      expect(validarNotasAventura('').valido).toBe(true);
+      expect(validarNotasAventura('   ').valido).toBe(true);
+      expect(validarNotasAventura('La medalla 7 me costó mucho').valido).toBe(true);
+      expect(validarNotasAventura('A'.repeat(601)).valido).toBe(false);
     });
   });
 

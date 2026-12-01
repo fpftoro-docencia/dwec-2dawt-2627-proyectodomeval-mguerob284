@@ -203,7 +203,60 @@ describe('Integración: Listado de recuerdos (listado.html)', () => {
     expect(equipoTexto).toContain('Antoñito (Pikachu) lvl.100');
 
     const leyendasTexto = document.querySelector('[data-campo="leyendasCaidas"]').textContent;
-    expect(leyendasTexto).toContain('★ Fuego (Charizard) (lvl.80)');
-    expect(leyendasTexto).toContain('★ Blastoise (lvl.75)');
+    expect(leyendasTexto).toContain('★ Fuego (Charizard) lvl.80');
+    expect(leyendasTexto).toContain('★ Blastoise lvl.75');
+    expect(document.querySelector('[data-campo="leyendasTitulo"]').textContent).toBe(
+      '🕯️ Leyendas Caídas · "En nuestros corazones estarán..."',
+    );
+  });
+
+  it('usa singular en Leyendas Caídas con 1 caído y abre el diálogo 👁 Ver con pestañas', () => {
+    crearPartida(
+      'AshKetchum',
+      crearPartidaDemo(1, {
+        titulo: 'Partida con Notas',
+        equipo: [
+          {
+            especie: 'Pikachu',
+            tieneMote: true,
+            mote: 'Manolete',
+            nivel: 22,
+            moveSet: ['Rayo', 'Ataque Rápido'],
+          },
+        ],
+        huboLeyendasCaidas: true,
+        leyendasCaidas: [
+          {
+            especie: 'Pidgeot',
+            tieneMote: false,
+            mote: 'Pidgeot',
+            nivel: 54,
+            hazana: 'Cayó en la Liga',
+          },
+        ],
+        notasAventura: 'La medalla 7 me costó bastante por el mal equipo que llevaba',
+      }),
+      almacenPartidas,
+    );
+
+    iniciarListado({
+      doc: document,
+      almacenPartidas,
+      almacenSesion,
+      localizacion,
+      historial,
+      porPagina: 6,
+    });
+
+    expect(document.querySelector('[data-campo="leyendasTitulo"]').textContent).toBe(
+      '🕯️ Leyendas Caídas · "En nuestro corazón estará..."',
+    );
+
+    document.querySelector('button[data-accion="ver"]').click();
+    expect(document.getElementById('detalle-equipo').textContent).toContain('Rayo');
+    expect(document.getElementById('detalle-equipo').textContent).toContain('Ataque Rápido');
+    expect(document.getElementById('detalle-notas-texto').textContent).toBe(
+      'La medalla 7 me costó bastante por el mal equipo que llevaba',
+    );
   });
 });

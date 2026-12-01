@@ -70,7 +70,9 @@ export async function crearRecuerdo(
   const filaEquipo = page.locator('[data-fila-pokemon]').first();
   await filaEquipo.locator('input[data-campo="especie"]').fill(mote);
   await filaEquipo.locator('input[name="pokemonNivel"]').fill(nivel);
-  await filaEquipo.locator('input[name="pokemonMovimiento"]').fill(movimiento);
+  if (movimiento) {
+    await filaEquipo.locator('input[name="pokemonAtaque1"]').fill(movimiento);
+  }
 
   await page.getByRole('button', { name: 'Guardar recuerdo' }).click();
   await page.waitForURL('**/listado.html');

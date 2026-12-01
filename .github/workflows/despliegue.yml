@@ -1,0 +1,40 @@
+name: Pruebas sobre el despliegue
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e_desplegado:
+    name: E2E desplegado
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24 con caché de npm
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias del proyecto
+        run: npm ci
+
+      - name: Instalar navegador Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas E2E contra la URL desplegada
+        env:
+          BASE_URL: ${{ github.event.deployment_status.environment_url }}
+        run: npm run e2e
+
+      - name: Subir informe de Playwright en caso de fallo
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-playwright-despliegue-fallo
+          path: playwright-report/

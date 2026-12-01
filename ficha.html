@@ -287,6 +287,30 @@
             <div id="lista-leyendas"></div>
           </div>
 
+          <hr class="my-4" />
+
+          <div class="mb-3">
+            <label for="notas-aventura" class="form-label fw-semibold">
+              📖 Buenos recuerdos / Notas de la aventura
+              <span class="text-muted fw-normal small">(opcional)</span>
+            </label>
+            <textarea
+              id="notas-aventura"
+              name="notasAventura"
+              class="form-control"
+              rows="3"
+              maxlength="600"
+              placeholder="Ej. La medalla 7 me costó bastante por el mal equipo que llevaba, o avancé mucho pero se me apagó la DS y no guardé..."
+              data-validar="notasAventura"
+              aria-describedby="ayuda-notas error-notas"
+            ></textarea>
+            <div class="form-text small" id="ayuda-notas">
+              Espacio libre para anécdotas, momentos épicos o hazañas de tus Pokémon (máximo 600
+              caracteres)
+            </div>
+            <div class="invalid-feedback" id="error-notas"></div>
+          </div>
+
           <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <a href="listado.html" class="btn btn-outline-secondary">Cancelar</a>
             <button type="submit" id="btn-guardar-partida" class="btn btn-primary fw-bold">
@@ -314,7 +338,7 @@
         </div>
 
         <div class="row g-3 align-items-start">
-          <div class="col-12 col-md-5">
+          <div class="col-12 col-md-8">
             <label class="form-label small fw-semibold" data-etiqueta="especie">Pokémon</label>
             <input
               type="text"
@@ -354,7 +378,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-md-3">
+          <div class="col-12 col-md-4">
             <label class="form-label small fw-semibold" data-etiqueta="nivel">Nivel</label>
             <input
               type="number"
@@ -369,21 +393,61 @@
             />
             <div class="invalid-feedback" data-error="nivel"></div>
           </div>
+        </div>
 
-          <div class="col-12 col-md-4">
-            <label class="form-label small fw-semibold" data-etiqueta="movimiento">
-              Movimiento clave
-            </label>
-            <input
-              type="text"
-              name="pokemonMovimiento"
-              class="form-control"
-              placeholder="Ej. Lanzallamas"
-              data-campo="movimiento"
-              data-validar="movimientoClave"
-              required
-            />
-            <div class="invalid-feedback" data-error="movimiento"></div>
+        <div class="mt-3">
+          <p class="form-label small fw-semibold mb-2">
+            Move Set <span class="text-muted fw-normal">(opcional)</span>
+          </p>
+          <div class="row g-2">
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="visually-hidden" data-etiqueta="ataque1">Ataque 1</label>
+              <input
+                type="text"
+                name="pokemonAtaque1"
+                class="form-control form-control-sm"
+                placeholder="Ataque 1 (ej. Rayo)"
+                data-campo="ataque1"
+                data-validar="ataqueOpcional"
+              />
+              <div class="invalid-feedback" data-error="ataque1"></div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="visually-hidden" data-etiqueta="ataque2">Ataque 2</label>
+              <input
+                type="text"
+                name="pokemonAtaque2"
+                class="form-control form-control-sm"
+                placeholder="Ataque 2 (ej. Cola Férrea)"
+                data-campo="ataque2"
+                data-validar="ataqueOpcional"
+              />
+              <div class="invalid-feedback" data-error="ataque2"></div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="visually-hidden" data-etiqueta="ataque3">Ataque 3</label>
+              <input
+                type="text"
+                name="pokemonAtaque3"
+                class="form-control form-control-sm"
+                placeholder="Ataque 3 (ej. Ataque Rápido)"
+                data-campo="ataque3"
+                data-validar="ataqueOpcional"
+              />
+              <div class="invalid-feedback" data-error="ataque3"></div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+              <label class="visually-hidden" data-etiqueta="ataque4">Ataque 4</label>
+              <input
+                type="text"
+                name="pokemonAtaque4"
+                class="form-control form-control-sm"
+                placeholder="Ataque 4 (ej. Trueno)"
+                data-campo="ataque4"
+                data-validar="ataqueOpcional"
+              />
+              <div class="invalid-feedback" data-error="ataque4"></div>
+            </div>
           </div>
         </div>
       </fieldset>
