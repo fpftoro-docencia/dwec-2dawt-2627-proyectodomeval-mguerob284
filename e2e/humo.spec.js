@@ -5,7 +5,7 @@ test.describe('Prueba de humo: Web publicada (Requisito 26)', () => {
     const respuestaInicio = await page.goto('/index.html');
     expect(respuestaInicio?.ok()).toBe(true);
 
-    await expect(page).toHaveTitle(/PokeMemories/);
+    await expect(page).toHaveTitle(/PokeMemories-Prueba-Retenida/);
     await expect(page.getByRole('heading', { name: /PokeMemories/i })).toBeVisible();
     await expect(page.getByLabel('Nombre de Entrenador')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Contraseña' })).toBeVisible();
