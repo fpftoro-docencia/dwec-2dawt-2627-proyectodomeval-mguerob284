@@ -101,6 +101,8 @@ function crearFilaUsuario(plantilla, usuario, sesion, indiceFila, doc = document
  * @param {number} [deps.porPagina=POR_PAGINA_USUARIOS]
  * @param {number} [deps.retardoBusqueda=RETARDO_BUSQUEDA_USUARIOS_MS]
  * @fires CustomEvent#aviso
+ * @listens InputEvent#input
+ * @listens MouseEvent#click
  */
 export function iniciarUsuarios({
   doc = document,

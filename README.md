@@ -8,7 +8,7 @@
 
 La aplicación permite registrar cada aventura en el navegador vinculando las horas de juego, la fecha de victoria en la Liga, la licencia oficial de entrenador y el equipo titular de 1 a 6 Pokémon (con sus motes, niveles y ataques insignia). Además, rinde homenaje especial a las **«Leyendas Caídas»**: aquellos Pokémon que no llegaron a la cima de la Liga porque cayeron en batallas épicas a lo largo del camino, pero cuya hazaña merece un lugar de honor en el recuerdo de la partida.
 
-**Web publicada:** <!-- https://<proyecto>.vercel.app -->
+**Web publicada:** [https://pokememories.vercel.app/](https://pokememories.vercel.app/)
 
 ### La entidad
 
@@ -23,8 +23,9 @@ La aplicación permite registrar cada aventura en el navegador vinculando las ho
 | **Modalidad de partida** | Botones de opción (`radio`) | Sí | Mutuamente excluyente: `Clásica` o `Locke` | Selecciona si la partida es Clásica o Locke |
 | **Modalidades Locke** *(Condicional)* | Casillas (`checkbox`, varias a la vez) | Sí (si es `Locke`) | Al menos una entre `Nuzlocke`, `Randomlocke`, `Vidalocke`, `Hardlocke` (`hidden` y `disabled` en `Clásica`) | Selecciona al menos una modalidad de Locke |
 | **¿Hubo leyendas caídas?** | Casilla | No | Booleano | - |
-| **Leyendas Caídas** *(Sección condicional, 1 a 6)* | Plantilla `<template>` (`hidden` y `disabled` si no se marca) | Sí (si la casilla está activa) | De 1 a 6 Pokémon caídos: mote (2-20), nivel al caer (1-100) y hazaña/recuerdo (10-120 caracteres) | Explica la hazaña de tu héroe caído (entre 10 y 120 caracteres) |
-| **Equipo Campeón** *(Grupo dinámico)* | Plantilla `<template>` (1 a 6) | Sí | Entre 1 y 6 miembros. Mote (2-20 caracteres), nivel (1-100) y movimiento clave (2-30 caracteres) | Debes registrar entre 1 y 6 Pokémon en el equipo |
+| **Leyendas Caídas** *(Sección condicional, 1 a 6)* | Plantilla `<template>` (`hidden` y `disabled` si no se marca) | Sí (si la casilla está activa) | De 1 a 6 Pokémon caídos: especie (2-20), mote opcional (`¿Tiene mote?`, 2-20), nivel al caer (1-100) y hazaña/recuerdo (10-120 caracteres) | Explica la hazaña de tu héroe caído (entre 10 y 120 caracteres) |
+| **Equipo Campeón** *(Grupo dinámico)* | Plantilla `<template>` (1 a 6) | Sí | Entre 1 y 6 miembros. Especie (2-20), mote opcional (`¿Tiene mote?`, 2-20), nivel (1-100) y Move Set opcional de hasta 4 ataques (2-30 caracteres cada uno) | Debes registrar entre 1 y 6 Pokémon en el equipo |
+| **Notas de la aventura** | Área de texto (`textarea`) | No | Vacío o hasta 600 caracteres | Las notas de la aventura no pueden superar los 600 caracteres |
 
 ### El registro de usuarios
 
@@ -237,7 +238,7 @@ Los ficheros resultantes se guardan en el directorio `docs/`.
 |-------|----------------|------------|----------------------|
 | `PokeMemories_usuarios` | `localStorage` | Lista de entrenadores registrados con contraseñas resumidas y rol | `[{"nombreUsuario":"AshKetchum","email":"ash@kanto.org","resumenClave":"a665a45920...","rol":"administrador","fechaRegistro":"2026-11-19T10:00:00.000Z"}]` |
 | `PokeMemories_sesion` | `sessionStorage` | Datos del entrenador con sesión activa actualmente en la pestaña | `{"nombreUsuario":"AshKetchum","rol":"administrador"}` |
-| `PokeMemories_partidas_<usuario>` | `localStorage` | Colección de recuerdos de partidas asociadas a un entrenador concreto | `[{"id":"a1b2c3d4-...","codigoRegistro":"POKE-HGD-0042","titulo":"Oro HeartGold en mi 3ds","edicion":"HeartGold","fechaVictoria":"2026-10-15","tiempoJuego":"45:30","idEntrenador":"00151-7","tipoPartida":"Clásica","modalidadesLocke":[],"huboLeyendasCaidas":false,"leyendasCaidas":[],"equipo":[{"mote":"Typhlosion","nivel":65,"movimientoClave":"Lanzallamas"}]}]` |
+| `PokeMemories_partidas_<usuario>` | `localStorage` | Colección de recuerdos de partidas asociadas a un entrenador concreto | `[{"id":"a1b2c3d4-...","codigoRegistro":"POKE-HGD-0042","titulo":"Oro HeartGold en mi 3ds","edicion":"HeartGold","fechaVictoria":"2026-10-15","tiempoJuego":"45:30","idEntrenador":"00151-7","tipoPartida":"Clásica","modalidadesLocke":[],"huboLeyendasCaidas":false,"leyendasCaidas":[],"equipo":[{"especie":"Typhlosion","tieneMote":false,"mote":"Typhlosion","nivel":65,"moveSet":["Lanzallamas","Terremoto"]}],"notasAventura":"Gran final en la Meseta Añil"}]` |
 | `PokeMemories_aviso_pendiente` | `sessionStorage` | Mensaje flash informativo o de éxito pendiente de ser mostrado tras redirigir | `{"mensaje":"Recuerdo guardado en tu vitrina","tipo":"success"}` |
 
 ### Justificación de cada ubicación
@@ -268,8 +269,9 @@ En una aplicación web puramente del lado del cliente (sin backend):
 
 ### 2. Listado y paginación
 - **Vitrina de recuerdos (`listado.html`):** Renderiza las partidas del usuario conectado a partir de `<template id="plantilla-partida">`.
-- Cada tarjeta muestra la carátula oficial local, el código con prefijo, el título, una insignia con el color representativo de la edición, chips con el equipo campeón y el bloque tributo a las leyendas caídas.
-- **Buscador con debounce:** Permite buscar por título, edición, Pokémon del equipo, modalidades Locke o hazañas de leyendas. Ignora mayúsculas y acentos gracias a `normalize('NFD')`. Espera 250 ms sin nuevas pulsaciones antes de filtrar para evitar bloqueos del hilo principal. Al buscar, reinicia automáticamente la visualización a la página 1.
+- Cada tarjeta muestra la carátula oficial local, el código con prefijo, el título, una insignia con el color representativo de la edición, chips con el equipo campeón (`Pikachu lvl.100` o `Antoñito (Pikachu) lvl.100` si tiene mote) y el bloque tributo a las leyendas caídas.
+- **Vista detallada (`#dialogo-detalle`):** Al pulsar «👁 Ver», se abre un `<dialog>` accesible con la carátula, resumen de la partida, el **Move Set** completo de cada Pokémon, el homenaje a las leyendas caídas y las **notas de la aventura**.
+- **Buscador con debounce:** Permite buscar por título, edición, Pokémon del equipo, ataques del Move Set, modalidades Locke, notas o hazañas de leyendas. Ignora mayúsculas y acentos gracias a `normalize('NFD')`. Espera 250 ms sin nuevas pulsaciones antes de filtrar para evitar bloqueos del hilo principal. Al buscar, reinicia automáticamente la visualización a la página 1.
 - **Paginación sincronizada:** Divide los recuerdos en páginas de 6 elementos. La página activa se refleja en la URL mediante `?pagina=X` usando `history.replaceState` para permitir recargar o compartir la vista.
 - **Borrado con `<dialog>` modal:** Al pulsar «🗑️ Borrar», se abre un diálogo nativo `<dialog>` accesible que solicita confirmación explícita indicando el título de la partida. Si se confirma, la partida se elimina del almacenamiento y se emite un aviso accesible.
 
@@ -277,9 +279,9 @@ En una aplicación web puramente del lado del cliente (sin backend):
 - **Selector visual de carátulas (`ficha.html`):** Galería horizontal con 24 carátulas locales de Pokémon. Al pulsar una carátula, se activa su botón de opción (`radio`), se adapta el color temático de la insignia superior y se actualizan automáticamente las siglas del prefijo `POKE-XXX-`.
 - **Código de registro:** El usuario solo debe rellenar el número de 1 a 4 dígitos (`#codigo-numero`), el cual se normaliza automáticamente rellenando con ceros a la izquierda (ej. `0042`) para formar `POKE-HGD-0042`.
 - **Modalidades de partida:** Botones de opción mutuamente excluyentes entre `Clásica` y `Locke`. Si se marca `Locke`, se desbloquea el grupo condicional de casillas de verificación (`Nuzlocke`, `Randomlocke`, `Vidalocke`, `Hardlocke`), las cuales permanecen ocultas (`hidden`) y deshabilitadas (`disabled`) en modo Clásica.
-- **¿Hubo leyendas caídas?:** Casilla condicional que, al ser activada, revela el bloque especial de homenaje a héroes caídos (`#bloque-leyendas-caidas`) y habilita entre 1 y 6 filas para inmortalizar Pokémon con su mote, nivel al caer y hazaña heroica en el corazón.
-- **Grupo dinámico de Equipo Campeón:** Permite añadir entre 1 y 6 miembros titulares. Si se alcanza el máximo (6), el botón de añadir se deshabilita; si solo queda 1, los botones de quitar se deshabilitan para asegurar que el equipo tenga siempre al menos un campeón.
-- **Lectura con `FormData`:** Al enviar el formulario, los datos se leen usando `new FormData(formulario)`. Los campos individuales se leen con `get('nombre')` y los grupos repetidos (como `pokemonMote`, `pokemonNivel`, `modalidadesLocke`) con `getAll('nombre')`.
+- **¿Hubo leyendas caídas?:** Casilla condicional que, al ser activada, revela el bloque especial de homenaje a héroes caídos (`#bloque-leyendas-caidas`) y habilita entre 1 y 6 filas para inmortalizar Pokémon con su especie, mote opcional (`¿Tiene mote?`), nivel al caer y hazaña heroica en el corazón.
+- **Grupo dinámico de Equipo Campeón:** Permite añadir entre 1 y 6 miembros titulares, indicando su especie, mote opcional (`¿Tiene mote?`), nivel y un **Move Set** opcional de hasta 4 ataques (`pokemonAtaque1`–`pokemonAtaque4`). Si se alcanza el máximo (6), el botón de añadir se deshabilita; si solo queda 1, los botones de quitar se deshabilitan para asegurar que el equipo tenga siempre al menos un campeón.
+- **Lectura con `FormData`:** Al enviar el formulario, los datos se leen usando `new FormData(formulario)`. Los campos individuales se leen con `get('nombre')` y los grupos repetidos (como `pokemonEspecie`, `pokemonNivel`, `pokemonAtaque1`–`4`, `modalidadesLocke`) con `getAll('nombre')`.
 - **Modo edición:** Si la URL incluye `?id=<id>`, la ficha cambia su título a «✏️ Editar Recuerdo de Partida», precarga todos los datos del recuerdo correspondiente y modifica el botón de envío a «Guardar cambios».
 
 ### 4. Zona de administración de entrenadores
@@ -303,8 +305,9 @@ En una aplicación web puramente del lado del cliente (sin backend):
 | `^\d{5}-\d$` | `validarIdEntrenador` | `00151-7` | `\d{5}` exactamente 5 dígitos de tarjeta, `-` guion separador, `\d` un dígito de control | La regex valida la forma; el algoritmo en JavaScript calcula la suma de los 5 dígitos % 10 y valida que coincida con el dígito de control |
 | `^.{3,40}$` | `validarTituloPartida` | `Oro HeartGold en mi 3ds` | Cualquier carácter con longitud entre 3 y 40 | La regex comprueba la longitud; el código elimina espacios sobrantes con `trim()` |
 | `^.{2,20}$` | `validarMotePokemon` | `Typhlosion` | Longitud entre 2 y 20 caracteres | La regex valida la longitud permitida para motes o nombres de especies Pokémon |
-| `^.{2,30}$` | `validarMovimientoClave` | `Lanzallamas` | Longitud entre 2 y 30 caracteres | La regex valida el nombre del movimiento |
+| `^.{2,30}$` | `validarAtaqueOpcional` / `validarMovimientoClave` | `Lanzallamas` | Longitud entre 2 y 30 caracteres (si no está vacío en Move Set) | El código permite vacío en los 4 huecos opcionales de Move Set y comprueba longitud cuando se introduce un ataque |
 | `^.{10,120}$` | `validarMencionHonor` | `Hizo un crítico, congeló y se tanqueó un A bocajarro` | Longitud entre 10 y 120 caracteres | La regex valida la extensión de la hazaña en memoria de la leyenda caída |
+| Máx. 600 chars | `validarNotasAventura` | `La medalla 7 me costó mucho` | Opcional: vacío o `limpio.length <= 600` | El código recorta espacios y comprueba el límite máximo de 600 caracteres |
 
 ## Eventos
 
@@ -360,17 +363,18 @@ Cuando el foco sale de un control, el evento viaja desde la raíz del documento 
 
 | Nivel | Fichero | Qué prueba | Número de tests | Justificación del nivel |
 |-------|---------|------------|:---------------:|-------------------------|
-| **Unitario** | `tests/unitarios/validadores.test.js` | Funciones puras de validación de todos los campos con casos límite y `it.each` | 104 | Pruebas ultrarrápidas y exhaustivas sobre lógica de negocio pura sin dependencias externas |
+| **Unitario** | `tests/unitarios/validadores.test.js` | Funciones puras de validación de todos los campos con casos límite y `it.each` | 105 | Pruebas ultrarrápidas y exhaustivas sobre lógica de negocio pura sin dependencias externas |
 | **Unitario** | `tests/unitarios/paginacion.test.js` | Función pura `paginar`, primera y última página, página fuera de rango y lista vacía | 5 | Comprueba la matemática pura de rangos y corte de arrays de forma aislada |
 | **Unitario** | `tests/unitarios/partidas.test.js` | CRUD en almacenamiento, asignación de UUID y tolerancia a JSON corrupto | 5 | Valida el aislamiento y la resistencia ante datos dañados en el almacenamiento |
 | **Unitario** | `tests/unitarios/datos.test.js` | Usuarios, roles, credenciales, sesiones y resiliencia en almacenamiento | 7 | Verifica el guardado seguro de usuarios y roles sin levantar navegadores reales |
-| **Integración** | `tests/integracion/listado.test.js` | Búsqueda con debounce con temporizadores falsos (`vi.useFakeTimers()`), paginación y `<dialog>` | 3 | Prueba la interacción real del DOM en `listado.html` simulando al usuario con happy-dom |
+| **Integración** | `tests/integracion/listado.test.js` | Búsqueda con debounce (`vi.useFakeTimers()`), paginación, motes/singular-plural, modal `👁 Ver` y `<dialog>` | 5 | Prueba la interacción real del DOM en `listado.html` simulando al usuario con happy-dom |
 | **Integración** | `tests/integracion/ficha.test.js` | Validación al salir (`blur`) y al escribir (`input`), grupos dinámicos y envío con `FormData` | 5 | Prueba el ciclo completo del formulario de ficha y la persistencia exacta de datos |
 | **Integración** | `tests/integracion/usuarios.test.js` | Protección por rol (redirección de no-admin), tabla con plantillas y bloqueo de auto-degradación | 5 | Garantiza que las reglas de seguridad y la gestión de permisos funcionen sobre el DOM |
 | **Extremo a extremo** | `e2e/sesion.spec.js` | Recorrido de sesión: registro de primer usuario (admin), ver menú Usuarios, cerrar sesión y reingreso | 1 | Prueba el recorrido completo de usuario con un navegador Chromium real mediante Playwright |
-| **Extremo a extremo** | `e2e/crud.spec.js` | Recorrido CRUD: alta de recuerdo, edición, confirmación en `<dialog>`, borrado y persistencia tras recargar | 1 | Verifica el comportamiento del sistema integrado de extremo a extremo tal como lo experimenta el usuario |
+| **Extremo a extremo** | `e2e/crud.spec.js` | Recorrido CRUD y regresión visual de tarjetas ante títulos largos y múltiples modalidades Locke | 2 | Verifica el comportamiento del sistema integrado y su diseño visual en un navegador real |
+| **Humo** | `e2e/humo.spec.js` | Comprueba que `index.html` y `registro.html` responden correctamente con sus formularios | 1 | Verificación rápida contra la web publicada en Vercel antes de crear una Release |
 
-**Total de pruebas del proyecto:** **136 pruebas automatizadas** (134 en Vitest + 2 en Playwright) pasando al 100 %.
+**Total de pruebas del proyecto:** **141 pruebas automatizadas** (137 en Vitest + 4 en Playwright) pasando al 100 %.
 
 ### Dobles de prueba y simulación
 - **Almacenamiento (`AlmacenFalso`):** Implementa la interfaz estándar de la Web Storage API (`getItem`, `setItem`, `removeItem`, `clear`) sobre un `Map` en memoria, asegurando que los datos se guarden como texto (igual que en los navegadores reales).
@@ -386,29 +390,29 @@ Salida real de `npm run coverage`:
 > mi-aplicacion@1.0.0 coverage
 > vitest run --coverage
 
- RUN  v5.1.0 /workspaces/ProyectoIndividualDOM
+ RUN  v5.1.0 C:/Users/ManuelGR/Documents/manugr/DWEC/ProyectoPersonalDOM
       Coverage enabled with v8
 
- ✓ tests/unitarios/paginacion.test.js (5 tests) 6ms
- ✓ tests/unitarios/validadores.test.js (104 tests) 13ms
- ✓ tests/unitarios/partidas.test.js (5 tests) 7ms
- ✓ tests/unitarios/datos.test.js (7 tests) 7ms
- ✓ tests/integracion/usuarios.test.js (5 tests) 43ms
- ✓ tests/integracion/ficha.test.js (5 tests) 95ms
- ✓ tests/integracion/listado.test.js (3 tests) 44ms
+ ✓ tests/unitarios/paginacion.test.js (5 tests) 10ms
+ ✓ tests/unitarios/partidas.test.js (5 tests) 16ms
+ ✓ tests/unitarios/validadores.test.js (105 tests) 29ms
+ ✓ tests/unitarios/datos.test.js (7 tests) 18ms
+ ✓ tests/integracion/usuarios.test.js (5 tests) 92ms
+ ✓ tests/integracion/listado.test.js (5 tests) 131ms
+ ✓ tests/integracion/ficha.test.js (5 tests) 197ms
 
  Test Files  7 passed (7)
-      Tests  134 passed (134)
-   Start at  15:01:22
-   Duration  4.27s (environment 92%, import 2%, worker 2%, transform 2%, tests 1%)
+      Tests  137 passed (137)
+   Start at  13:26:08
+   Duration  1.62s (environment 75%, transform 11%, tests 6%, worker 4%, import 3%)
 
  % Coverage report from v8
 ----------------|---------|----------|---------|---------|-------------------
 File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ----------------|---------|----------|---------|---------|-------------------
-All files       |     100 |    99.47 |     100 |     100 |                   
+All files       |     100 |    99.53 |     100 |     100 |                   
  paginacion.js  |     100 |      100 |     100 |     100 |                   
- validadores.js |     100 |     99.4 |     100 |     100 | 479               
+ validadores.js |     100 |    99.47 |     100 |     100 | 507               
 ----------------|---------|----------|---------|---------|-------------------
 ```
 
@@ -417,12 +421,14 @@ Salida real de `npm run e2e`:
 > mi-aplicacion@1.0.0 e2e
 > playwright test
 
-Running 2 tests using 2 workers
+Running 4 tests using 3 workers
 
-  ✓  1 [chromium] › e2e/sesion.spec.js:5:3 › Recorrido E2E: Ciclo de vida de la sesión (Requisito 21) › un usuario se registra como primer entrenador (admin), cierra sesión y vuelve a iniciar sesión (1.8s)
-  ✓  2 [chromium] › e2e/crud.spec.js:5:3 › Recorrido E2E: Operaciones CRUD de recuerdos (Requisito 21) › un entrenador da de alta una partida, la edita, la borra con confirmación y persiste al recargar (2.5s)
+  ok 2 [chromium] › e2e\humo.spec.js:4:3 › Prueba de humo: Web publicada (Requisito 26) › la página de inicio y el registro responden correctamente (488ms)
+  ok 3 [chromium] › e2e\sesion.spec.js:5:3 › Recorrido E2E: Ciclo de vida de la sesión (Requisito 21) › un usuario se registra como primer entrenador (admin), cierra sesión y vuelve a iniciar sesión (1.7s)
+  ok 1 [chromium] › e2e\crud.spec.js:5:3 › Recorrido E2E: Operaciones CRUD de recuerdos (Requisito 21) › un entrenador da de alta una partida, la edita, la borra con confirmación y persiste al recargar (3.8s)
+  ok 4 [chromium] › e2e\crud.spec.js:68:3 › Recorrido E2E: Operaciones CRUD de recuerdos (Requisito 21) › las tarjetas de recuerdos se adaptan a títulos largos y múltiples modalidades Locke sin desbordar (353ms)
 
-  2 passed (4.1s)
+  4 passed (24.0s)
 ```
 
 ## Integración continua
@@ -463,13 +469,26 @@ El archivo `.github/workflows/ci.yml` implementa el flujo completo de tres etapa
 
 ## Despliegue continuo
 
-<!-- Sprint 3. 1. Cómo has configurado Vercel: build, carpeta de salida, protección de los
-        despliegues y Deployment Checks (qué comprobaciones exige y por qué).
-     2. Qué hacen despliegue.yml y release.yml, y qué comprueba tu prueba de humo.
-     3. El camino de un cambio, con tus palabras: desde tu git push en una rama hasta que se ve en
-     la web, qué se comprueba en cada paso y qué pasa si algo falla. -->
+**Web publicada:** [https://pokememories.vercel.app/](https://pokememories.vercel.app/)
 
-**Web publicada:** <!-- https://<proyecto>.vercel.app -->
+### 1. Configuración en Vercel
+- **Proyecto conectado a GitHub:** Repositorio vinculado en Vercel con *Framework Preset* `Other`, comando de construcción `npm run build` (que ejecuta `scripts/construir.js` y copia HTML, CSS, JS, imágenes y `node_modules/bootstrap/dist/css/bootstrap.min.css` a `dist/`) y directorio de salida `dist` (reflejado también en `vercel.json`).
+- **Protección de los despliegues desactivada:** Se desactiva *Vercel Authentication* para que las vistas previas de cada *pull request* sean accesibles públicamente sin iniciar sesión y Playwright pueda ejecutar las pruebas contra ellas.
+- ***Deployment Checks*:** Configurados en Vercel exigiendo los trabajos de GitHub Actions `Calidad`, `Tests`, `E2E` y `E2E desplegado`. Mientras alguno de ellos no esté en verde, Vercel construye la nueva versión pero la retiene sin asignarla al dominio de producción `https://pokememories.vercel.app/`.
+
+### 2. Workflows de despliegue y Release
+- **`.github/workflows/despliegue.yml` (`E2E desplegado`):** Escucha el evento `deployment_status` emitido por Vercel al terminar de construir una vista previa o un despliegue de producción. Si `github.event.deployment_status.state == 'success'`, instala Chromium y ejecuta `npm run e2e` usando como `BASE_URL` la dirección real del despliegue (`github.event.deployment_status.environment_url`). Si falla, sube `playwright-report/` como artefacto.
+- **`e2e/humo.spec.js` (Prueba de humo):** Comprueba de forma rápida que `index.html` y `registro.html` responden con estado HTTP correcto, muestran el título `PokeMemories` y renderizan sus controles principales de acceso y registro.
+- **`.github/workflows/release.yml` (`Comprobar` → `Humo` → `Release`):** Se dispara al subir cualquier *tag* `v*` (`contents: write`). Primero verifica calidad, formato y tests unitarios/integración (`Comprobar`), después lanza la prueba de humo contra `https://pokememories.vercel.app` (`Humo`) y, por último, construye `dist/`, lo empaqueta en `pokememories-<tag>.zip` y crea automáticamente la Release en GitHub con `gh release create --generate-notes`.
+
+### 3. El camino de un cambio
+1. Al hacer `git push` de una rama nueva y abrir una *pull request* contra `main`, se ejecutan en paralelo el *workflow* de integración continua (`Calidad` → `Tests` → `E2E` con `serve`) y la construcción de la **vista previa** en Vercel.
+2. Cuando la vista previa termina, Vercel deja un comentario con su URL temporal y emite `deployment_status`, disparando `E2E desplegado` (`despliegue.yml`) contra esa URL real.
+3. Si todas las comprobaciones pasan en verde y la vista previa funciona como se espera, se fusiona la *pull request* en `main`.
+4. Con el `push` a `main`, se repiten las comprobaciones y Vercel construye la nueva versión de producción, pero **no la publica** en `https://pokememories.vercel.app/` hasta que `Calidad`, `Tests`, `E2E` y `E2E desplegado` están todos en verde. Si alguno falla, la versión queda retenida y los usuarios siguen viendo la versión estable anterior.
+5. Cuando el hito está listo, se crea y sube un *tag* (`v1.0`), lo que dispara `release.yml` para validar el código, pasar la prueba de humo en producción y publicar la Release descargable con el ZIP de `dist/`.
+
+### Evidencias
 
 | Evidencia | Enlace | Captura |
 |-----------|--------|---------|
@@ -498,7 +517,7 @@ El archivo `.github/workflows/ci.yml` implementa el flujo completo de tres etapa
 |--------|-------|-------------|-----------|
 | 1 | `v0.1` | Usuarios, sesión y roles, con sus tests y la primera integración continua (Requisitos 1–12) | El arranque del proyecto fue muy ágil gracias a definir primero la temática de PokeMemories, el logo propio y toda la planificación en Trello. Separar los módulos de datos con inyección del almacenamiento facilitó mucho el diseño de pruebas unitarias limpias. Para el Sprint 2 el objetivo será trabajar directamente dentro del Dev Container desde el primer minuto para ejecutar localmente `npm test`, cobertura y E2E antes de cada subida. |
 | 2 | `v0.2` | El CRUD, la zona de administración, todas las pruebas y la integración continua completa (Requisitos 13–23) | En este Sprint 2 se ha alcanzado la madurez funcional de PokeMemories: un CRUD completo con diseño temático de Pokéball en tres franjas, carátulas oficiales, grupos dinámicos (equipo campeón y leyendas caídas), zona de administración con protección contra auto-degradación y un motor de validación en tiempo real en fase de captura. Diseñar los tests de integración en happy-dom y los recorridos E2E en Playwright permitió detectar sutilezas como el comportamiento de las plantillas de tablas y asegurar un 100 % de líneas cubiertas en lógica pura. Para el Sprint 3 el foco será la publicación en Vercel y el pipeline de despliegue continuo con pruebas sobre el entorno desplegado. |
-| 3 | `v1.0` | Despliegue continuo completo, vistas previas, release de GitHub y entrega final (Requisitos 24–29) | <!-- Reflexión al cerrar el sprint 3 --> |
+| 3 | `v1.0` | Despliegue continuo completo, vistas previas, release de GitHub y entrega final (Requisitos 24–29) | En el Sprint 3 se ha cerrado el ciclo completo de entrega: empaquetado estático a `dist/` mediante `scripts/construir.js`, despliegue en Vercel (`https://pokememories.vercel.app/`), *workflows* de validación sobre despliegues (`despliegue.yml`) y publicación de Releases (`release.yml`) junto con mejoras funcionales como el Move Set de 4 ataques, la casilla opcional de mote y el diálogo detallado con notas de la aventura. Mantener pruebas independientes contra `serve` y contra la URL desplegada con `BASE_URL` asegura que ningún fallo de rutas o empaquetado llegue a producción. |
 
 **Tablero de Trello:** [PokeMemories en Trello](https://trello.com/b/XHNkmnw1/pokememories)
 
@@ -511,6 +530,8 @@ Se utiliza integración mediante ***merge* en Pull Request** para conservar ínt
 | Rama | Funcionalidad | *Pull request* |
 |------|---------------|----------------|
 | `feature/sprint-1-autenticacion` | Páginas base, usuarios, sesión, roles, login, registro, avisos, tests unitarios y CI paso 1 | [PR #2](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/2) |
-| `feature/sprint-2-ficha-admin-validacion` | CRUD completo, vitrina de recuerdos, carátulas oficiales, grupos dinámicos, zona admin, validación accesible, pirámide de tests y CI paso 2 | [PR #3](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pulls) |
+| `feature/sprint-2-ficha-admin-validacion` | CRUD completo, vitrina de recuerdos, carátulas oficiales, grupos dinámicos, zona admin, validación accesible, pirámide de tests y CI paso 2 | Fusión directa en `main` (Sprint 2) |
+| `feature/sprint-3-moveset-y-mejoras` | Move Set de 4 ataques, vista Ver con notas de aventura, `vercel.json`, `e2e/humo.spec.js` y workflows `despliegue.yml` / `release.yml` | [PR #3](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/3) |
+| `feature/sprint-3-cierre` | JSDoc `@listens`, actualización completa de `README.md`, `blog/README.md` y `CONTEXTO.md` | En curso |
 
 **Versión de entrega:** `v1.0`

@@ -27,6 +27,8 @@ import { configurarValidacionFormulario } from '../componentes/validacionFormula
  * @param {Location} [deps.localizacion=window.location]
  * @param {Function} [deps.resumidor=resumirClave]
  * @fires CustomEvent#aviso
+ * @listens InputEvent#input
+ * @listens SubmitEvent#submit
  */
 export function iniciarRegistro({
   doc = document,

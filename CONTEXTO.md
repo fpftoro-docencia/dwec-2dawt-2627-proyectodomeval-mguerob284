@@ -86,17 +86,14 @@
 
 ## 5. Estado Actual y Próximos Pasos
 
-* **Rama activa:** `feature/sprint-2-ficha-admin-validacion` (lista para fusionar en `main` tras completar el Sprint 2).
-* **Progreso en Trello (19 Nov 2026):**
-  * ✅ **Sprint 1 cerrado (Tarjetas 1–12 en «DONE», PR `#2` fusionada en `main` y tag `v0.1`).**
-  * ✅ **Sprint 2 cerrado al 100% (Tarjetas 13–23 en «DONE»):**
-    * **Tercio 1 (Tarjetas 13–16):** Validadores de entidad, `partidas.js`, paginación pura + componente DOM/URL, `listado.html` + `listado.js` con `<template>` y `<dialog>`, tests unitarios y cobertura 100%.
-    * **Tercio 2 (Tarjetas 17–20):** `ficha.html` + `ficha.js` (selector de 24 carátulas locales, prefijo `POKE-XXX-` automático, Clásica vs Locke, Leyendas Caídas dinámicas de 1 a 6, equipo campeón de 1 a 6, `FormData.getAll`), `usuarios.html` + `usuarios.js` (zona admin con bloqueo de auto-degradación) y motor `validacionFormulario.js` accesible con `blur` en captura.
-    * **Tercio 3 (Tarjetas 21–23):**
-      * **Tarjeta 21:** Pirámide de pruebas completa: 134 tests en Vitest (100% de cobertura en líneas en funciones puras), pruebas de integración para ficha (`ficha.test.js`) y administración (`usuarios.test.js`), y 2 recorridos E2E en Playwright (`e2e/sesion.spec.js` y `e2e/crud.spec.js` con helpers reutilizables en `e2e/ayudas.js`).
-      * **Tarjeta 22:** CI Paso 2 en `.github/workflows/ci.yml` (`concurrency` con `cancel-in-progress: true`, trabajo `Tests` con `npm run coverage` y subida del artefacto `coverage/`, trabajo `E2E` dependiente de `Tests` con Chromium y subida de `playwright-report/` en caso de fallo `if: failure()`, e insignia activa en `README.md`).
-      * **Tarjeta 23:** Documentación exhaustiva en `README.md` (diagrama Mermaid, arquitectura, almacenamiento, formularios con tabla de regexes, propagación y delegación de eventos, pirámide de pruebas con salidas reales y reflexión), entrada del Sprint 2 en `blog/README.md`, tarjetas 21–23 movidas a «DONE» en Trello y creación del tag `v0.2`.
-* **Próximo objetivo:** **Sprint 3 (`v1.0`)** — Despliegue continuo en Vercel, vistas previas en Pull Requests, pruebas contra lo desplegado, prueba de humo (`e2e/humo.spec.js`), workflow de Releases automáticas y entrega final.
+* **Rama activa:** `feature/sprint-3-cierre` (cierre de documentación y despliegue del Sprint 3 sobre `main` tras fusionar PR `#3`).
+* **Web publicada en Vercel:** `https://pokememories.vercel.app/`
+* **Progreso en Trello (`https://trello.com/b/XHNkmnw1/pokememories`):**
+  * ✅ **Sprint 1 (`v0.1`) y Sprint 2 (`v0.2`) cerrados (Tarjetas 1–23 en «DONE»).**
+  * 🔄 **Sprint 3 (`v1.0`) — En curso / cierre final:**
+    * Implementado en `main` (PR `#3` — `feature/sprint-3-moveset-y-mejoras`): `Move Set` opcional de hasta 4 ataques, casilla condicional `¿Tiene mote?` (`Antoñito (Pikachu) lvl.100`), diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js`, `.github/workflows/despliegue.yml` y `.github/workflows/release.yml`.
+    * Añadidas etiquetas JSDoc `@listens` en los controladores de páginas y `cabecera.js`, actualizados `README.md`, `blog/README.md` y `CONTEXTO.md`.
+    * **Pendiente en Vercel/GitHub UI:** verificar que Vercel envía `deployment_status` (habilitar *Deployment Status Events* si estuviera desactivado en Vercel -> Project Settings -> Git y revisar si sobra el proyecto duplicado `poke-memories`), capturar `img/pr-comprobaciones.png`, simular la versión retenida (`img/vercel-retenido.png`), publicar tag `v1.0` y mover tarjetas 24–29 a «DONE» en Trello.
 
 ---
 
@@ -122,3 +119,5 @@
   * En el Equipo Campeón y en Leyendas Caídas, el campo principal pasa a ser «Pokémon» y se añade una casilla de verificación «¿Tiene mote?» que despliega de forma reactiva el campo «Mote».
   * En la vitrina de recuerdos (`listado.html`), si el Pokémon no tiene mote se muestra como `Pikachu lvl.100`; si tiene mote se muestra como `Antoñito (Pikachu) lvl.100`, con compatibilidad total con registros anteriores y nuevas pruebas en `listado.test.js`.
   * Actualizado el pie de página en los 5 HTML con «PokeMemories · Por: Manuel Guerrero 🐉».
+* **01 Dic 2026 (PR #3 — `feature/sprint-3-moveset-y-mejoras`):** Sustituido `movimientoClave` por `Move Set` opcional de hasta 4 ataques (`validarAtaqueOpcional`), añadido el diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js` y los workflows `.github/workflows/despliegue.yml` y `.github/workflows/release.yml`.
+* **04 Dic 2026 (Cierre documental Sprint 3):** Completadas etiquetas `@listens` de JSDoc en controladores y `cabecera.js`, entrada del Sprint 3 en `blog/README.md` y documentación de despliegue continuo, pruebas actuales (137 Vitest + 4 Playwright) y reflexión en `README.md`.

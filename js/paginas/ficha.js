@@ -81,6 +81,10 @@ function poblarSelectorCaratulas(contenedor, doc) {
  * @param {Location} [deps.localizacion=window.location]
  * @param {Date} [deps.fechaReferencia=new Date()]
  * @fires CustomEvent#aviso
+ * @listens Event#change
+ * @listens InputEvent#input
+ * @listens MouseEvent#click
+ * @listens SubmitEvent#submit
  */
 export function iniciarFicha({
   doc = document,
