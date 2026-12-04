@@ -492,12 +492,18 @@ El archivo `.github/workflows/ci.yml` implementa el flujo completo de tres etapa
 
 | Evidencia | Enlace | Captura |
 |-----------|--------|---------|
-| *Pull request* con su vista previa y `E2E desplegado` | [PR #5](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5) (`https://pokememories-git-feature-sprint-3-cierre-manuel-guerrero.vercel.app`) | `img/pr-comprobaciones.png` |
-| Versión retenida por Vercel | <!-- enlace a la ejecución en rojo --> | `img/vercel-retenido.png` |
-| Release `v1.0` | <!-- enlace a la Release --> | — |
+| *Pull request* con su vista previa y `E2E desplegado` | [PR #5](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5) (`https://pokememories-git-feature-sprint-3-cierre-manuel-guerrero.vercel.app`) | [`img/pr-comprobaciones.png`](img/pr-comprobaciones.png) |
+| Versión retenida por Vercel | [Ejecución en rojo #47339093884](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/actions/runs/47339093884) | [`img/vercel-retenido.png`](img/vercel-retenido.png) |
+| Release `v1.0` | [Release v1.0](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/releases/tag/v1.0) | — |
 
-<!-- Qué rompiste a propósito para la versión retenida, qué viste en Vercel y cómo comprobaste que la
-     web seguía con la versión anterior. -->
+**Simulación de la versión retenida:**
+- **Qué se rompió a propósito:** En el commit `05439c3` sobre `main` se modificó temporalmente la aserción del título esperado en `e2e/humo.spec.js` (`PokeMemories` → `PokeMemories-Prueba-Retenida`).
+- **Qué ocurrió en GitHub Actions y Vercel:** Los trabajos `Calidad` y `Tests` pasaron en verde, pero `E2E` falló en rojo ([ejecución 47339093884](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/actions/runs/47339093884)). En Vercel, el despliegue de `05439c3` (`3GGhdqUPWUPNDi3NPCvAS9CK11A6`) quedó marcado como **`Checks Failed`** en estado **`Production · Staged`** (retenido), sin promoverse al dominio de producción.
+- **Comprobación y recuperación:** Se verificó que `https://pokememories.vercel.app/` seguía sirviendo la versión anterior intacta (`<title>PokeMemories · Iniciar Sesión</title>`) y acto seguido se revirtió el cambio (`git revert 05439c3`), volviendo todo el pipeline a verde.
+
+![Comprobaciones de la PR #5 con vista previa y E2E desplegado](img/pr-comprobaciones.png)
+
+![Despliegue retenido en Vercel por fallo en Deployment Checks](img/vercel-retenido.png)
 
 ## Organización del trabajo
 

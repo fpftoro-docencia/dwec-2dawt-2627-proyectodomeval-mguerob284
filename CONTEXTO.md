@@ -86,14 +86,11 @@
 
 ## 5. Estado Actual y Próximos Pasos
 
-* **Rama activa:** `feature/sprint-3-cierre` (cierre de documentación y despliegue del Sprint 3 sobre `main` tras fusionar PR `#3`).
+* **Rama activa:** `main` (Sprint 3 cerrado y listo en `v1.0`).
 * **Web publicada en Vercel:** `https://pokememories.vercel.app/`
 * **Progreso en Trello (`https://trello.com/b/XHNkmnw1/pokememories`):**
-  * ✅ **Sprint 1 (`v0.1`) y Sprint 2 (`v0.2`) cerrados (Tarjetas 1–23 en «DONE»).**
-  * 🔄 **Sprint 3 (`v1.0`) — En curso / cierre final:**
-    * Implementado en `main` (PR `#3` — `feature/sprint-3-moveset-y-mejoras`): `Move Set` opcional de hasta 4 ataques, casilla condicional `¿Tiene mote?` (`Antoñito (Pikachu) lvl.100`), diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js`, `.github/workflows/despliegue.yml` y `.github/workflows/release.yml`.
-    * Añadidas etiquetas JSDoc `@listens` en los controladores de páginas y `cabecera.js`, actualizados `README.md`, `blog/README.md` y `CONTEXTO.md`.
-    * **Pendiente en Vercel/GitHub UI:** verificar que Vercel envía `deployment_status` (habilitar *Deployment Status Events* si estuviera desactivado en Vercel -> Project Settings -> Git y revisar si sobra el proyecto duplicado `poke-memories`), capturar `img/pr-comprobaciones.png`, simular la versión retenida (`img/vercel-retenido.png`), publicar tag `v1.0` y mover tarjetas 24–29 a «DONE» en Trello.
+  * ✅ **Sprint 1 (`v0.1`), Sprint 2 (`v0.2`) y Sprint 3 (`v1.0`) cerrados (Tarjetas 1–29 en «DONE»).**
+  * Implementado en `main`: `Move Set` opcional de hasta 4 ataques, casilla condicional `¿Tiene mote?` (`Antoñito (Pikachu) lvl.100`), diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js`, `.github/workflows/despliegue.yml`, `.github/workflows/release.yml`, etiquetas JSDoc `@listens`, *Deployment Status Events* y *Deployment Checks* en Vercel (`Calidad`, `Tests`, `E2E`, `E2E desplegado`), evidencias reales (`img/pr-comprobaciones.png` e `img/vercel-retenido.png`) y Release `v1.0`.
 
 ---
 
@@ -120,4 +117,5 @@
   * En la vitrina de recuerdos (`listado.html`), si el Pokémon no tiene mote se muestra como `Pikachu lvl.100`; si tiene mote se muestra como `Antoñito (Pikachu) lvl.100`, con compatibilidad total con registros anteriores y nuevas pruebas en `listado.test.js`.
   * Actualizado el pie de página en los 5 HTML con «PokeMemories · Por: Manuel Guerrero 🐉».
 * **01 Dic 2026 (PR #3 — `feature/sprint-3-moveset-y-mejoras`):** Sustituido `movimientoClave` por `Move Set` opcional de hasta 4 ataques (`validarAtaqueOpcional`), añadido el diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js` y los workflows `.github/workflows/despliegue.yml` y `.github/workflows/release.yml`.
-* **04 Dic 2026 (Cierre documental Sprint 3):** Completadas etiquetas `@listens` de JSDoc en controladores y `cabecera.js`, entrada del Sprint 3 en `blog/README.md` y documentación de despliegue continuo, pruebas actuales (137 Vitest + 4 Playwright) y reflexión en `README.md`.
+* **04 Dic 2026 (Cierre documental Sprint 3):** Completadas etiquetas `@listens` de JSDoc en controladores y `cabecera.js`, entrada del Sprint 3 en `blog/README.md` y documentación de despliegue continuo, pruebas actuales (137 Vitest + 4 Playwright) y reflexión en `README.md` (PRs `#4` y `#5`).
+* **04 Dic 2026 (Cierre Sprint 3 — `v1.0`):** Activados *Deployment Status Events* y los 4 *Deployment Checks* (`Calidad`, `Tests`, `E2E`, `E2E desplegado`) en Vercel, verificada la PR `#5` con vista previa y `E2E desplegado` en verde (`img/pr-comprobaciones.png`), simulada y comprobada la retención en Vercel ante fallo E2E (`05439c3` / `img/vercel-retenido.png`) y revertida en `main`, publicada la Release `v1.0` y movidas las tarjetas 24–29 a «DONE» en Trello.
