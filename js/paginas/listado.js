@@ -256,6 +256,9 @@ function cerrarDialogo(dialogo) {
  * @param {number} [deps.porPagina=POR_PAGINA_LISTADO]
  * @param {number} [deps.retardoBusqueda=RETARDO_BUSQUEDA_MS]
  * @fires CustomEvent#aviso
+ * @listens InputEvent#input
+ * @listens MouseEvent#click
+ * @listens Event#cancel
  */
 export function iniciarListado({
   doc = document,

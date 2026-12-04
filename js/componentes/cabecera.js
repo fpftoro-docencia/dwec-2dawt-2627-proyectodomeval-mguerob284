@@ -44,6 +44,7 @@ export function protegerPagina({
  * @param {string} paginaActual - Nombre del archivo actual (ej. 'listado.html').
  * @param {Storage} [almacen=sessionStorage]
  * @param {Location} [localizacion=window.location]
+ * @listens MouseEvent#click
  */
 export function renderizarCabecera(
   contenedor,

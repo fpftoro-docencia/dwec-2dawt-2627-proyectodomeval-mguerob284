@@ -61,3 +61,20 @@ De esta forma, cuando el foco abandona cualquier control hijo, el evento viaja d
 **Delegación de eventos con `closest` en interfaces dinámicas:** En lugar de asociar eventos `click` a cada botón de borrar o editar en las tarjetas de recuerdos, a cada botón de eliminar fila de Pokémon o a cada botón de cambiar rol en la tabla de usuarios, aplicamos **delegación de eventos**. Añadimos un único oyente al contenedor padre (`#lista-partidas`, `#lista-equipo`, `#lista-usuarios`) y usamos `evento.target.closest('button[data-accion="..."]')`. Esto no solo reduce drásticamente el consumo de memoria y simplifica el ciclo de vida de los elementos dinámicos, sino que evita errores de oyentes huérfanos cuando se reemplazan o eliminan nodos del DOM.
 
 **Aislamiento y determinismo en las pruebas de extremo a extremo con Playwright:** Al preparar los recorridos E2E (`e2e/sesion.spec.js` y `e2e/crud.spec.js`), un aspecto crucial fue entender que Playwright crea un contexto de navegador limpio para cada prueba con el almacenamiento vacío. Esto garantizó que el primer usuario registrado en cada test siempre fuera administrador, permitiendo diseñar pruebas independientes y reproducibles. Encapsular las acciones repetidas en `e2e/ayudas.js` (`registrarse`, `iniciarSesion`, `crearRecuerdo`) mantuvo los tests limpios y enfocados en las aserciones de usuario.
+
+
+## 04/12/2026 · Sprint 3 · Despliegue continuo en Vercel, Move Set y cierre de PokeMemories
+
+### Dificultades y cómo las resolví
+
+**Empaquetado estático sin bundler manteniendo la ruta de Bootstrap:** Como el proyecto no usa Vite ni Webpack, las páginas HTML enlazan Bootstrap directamente mediante `node_modules/bootstrap/dist/css/bootstrap.min.css`. Al preparar el despliegue en Vercel comprobamos que copiar solo `html`, `css`, `js` e `img` dejaba la web publicada sin estilos porque Vercel sirve únicamente la carpeta `dist/`. La solución fue configurar `"buildCommand": "npm run build"` y `"outputDirectory": "dist"` en `vercel.json`, apoyándonos en `scripts/construir.js`, que replica dentro de `dist/` exactamente la estructura `dist/node_modules/bootstrap/dist/css/bootstrap.min.css` para que las rutas relativas funcionen igual en local (`serve`) y en producción.
+
+**Evolución del modelo de Pokémon sin romper partidas ya guardadas:** Al sustituir el antiguo campo único `movimientoClave` por un `moveSet` opcional de hasta 4 ataques y añadir la casilla condicional `¿Tiene mote?` (`especie` + `tieneMote`), los recuerdos creados en versiones previas en `localStorage` no incluían esos campos nuevos. En `js/datos/partidas.js` (`normalizarPartida`) y `js/paginas/listado.js` (`obtenerAtaquesMiembro` y `formatearNombrePokemon`) mantuvimos compatibilidad hacia atrás convirtiendo `movimientoClave` en un array de un elemento cuando no existe `moveSet` y deduciendo `especie` a partir de `mote` si el registro es antiguo.
+
+### Problemas conceptuales
+
+**Diferencia entre integración continua (`ci.yml`), despliegue continuo (`despliegue.yml`) y publicación de versiones (`release.yml`):** Aunque los tres son flujos de GitHub Actions, cada uno responde a un momento distinto del ciclo de vida del código:
+
+- `ci.yml` se dispara con `push` y `pull_request` sobre `main` para validar calidad (`ESLint` y `Prettier`), tests unitarios/integración con cobertura (`npm run coverage`) y E2E contra un servidor local efímero (`serve`).
+- `despliegue.yml` se dispara por `deployment_status` cuando Vercel termina un despliegue real (vista previa de PR o producción) y ejecuta Playwright usando `BASE_URL` apuntando a `github.event.deployment_status.environment_url`, asegurando que los archivos construidos en `dist/` y servidos por HTTPS funcionan de verdad.
+- `release.yml` solo se ejecuta al subir etiquetas `v*` (`tags: ['v*']`), vuelve a validar el código, pasa `e2e/humo.spec.js` contra `https://pokememories.vercel.app` para confirmar que producción responde y finalmente empaqueta `dist/` en un `.zip` adjunto a la Release de GitHub.
