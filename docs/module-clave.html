@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Module: clave</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Module: clave</h1>
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        
+            
+        
+    
+</header>
+
+<article>
+    <div class="container-overview">
+    
+        
+            <div class="description"><p>Resumen (hash) de las contraseñas (no se modifica).</p>
+<p>La aplicación no tiene servidor, así que el inicio de sesión es una <strong>simulación</strong>: en lugar de la
+contraseña se guarda su resumen SHA-256, que no permite recuperarla. Aun así, cualquiera con
+acceso al navegador puede leer o cambiar <code>localStorage</code>: no es seguro para datos reales.</p>
+<p><code>crypto.subtle.digest</code> es <strong>asíncrono</strong>: devuelve una promesa. Las promesas y <code>async</code>/<code>await</code> se
+ven en la UD7; hasta entonces, úsalo como fórmula: <code>const resumen = await resumirClave(clave);</code>
+dentro de una función marcada con <code>async</code>.</p></div>
+        
+
+        
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="clave.js.html">clave.js</a>, <a href="clave.js.html#line1">line 1</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+    </div>
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".resumirClave"><span class="type-signature">(static) </span>resumirClave<span class="signature">(clave)</span><span class="type-signature"> &rarr; {Promise.&lt;string>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Calcula el resumen SHA-256 de una contraseña, en hexadecimal.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>clave</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="clave.js.html">clave.js</a>, <a href="clave.js.html#line22">line 22</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>64 caracteres hexadecimales.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Promise.&lt;string></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+    <h5>Example</h5>
+    
+    <pre class="prettyprint"><code>await resumirClave('abc'); // 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'</code></pre>
+
+
+
+        
+    
+
+    
+
+    
+</article>
+
+</section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-avisos.html">avisos</a></li><li><a href="module-clave.html">clave</a></li><li><a href="module-componentes_cabecera.html">componentes/cabecera</a></li><li><a href="module-componentes_claveVisible.html">componentes/claveVisible</a></li><li><a href="module-componentes_paginacion.html">componentes/paginacion</a></li><li><a href="module-componentes_validacionFormulario.html">componentes/validacionFormulario</a></li><li><a href="module-datos_ediciones.html">datos/ediciones</a></li><li><a href="module-datos_partidas.html">datos/partidas</a></li><li><a href="module-datos_sesion.html">datos/sesion</a></li><li><a href="module-datos_usuarios.html">datos/usuarios</a></li><li><a href="module-paginacion.html">paginacion</a></li><li><a href="module-paginas_ficha.html">paginas/ficha</a></li><li><a href="module-paginas_listado.html">paginas/listado</a></li><li><a href="module-paginas_login.html">paginas/login</a></li><li><a href="module-paginas_registro.html">paginas/registro</a></li><li><a href="module-paginas_usuarios.html">paginas/usuarios</a></li><li><a href="module-validadores.html">validadores</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 18:47:31 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

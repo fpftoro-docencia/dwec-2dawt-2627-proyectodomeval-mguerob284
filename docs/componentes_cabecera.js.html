@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: componentes/cabecera.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: componentes/cabecera.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * Componente de cabecera y control de acceso a páginas privadas.
+ * @module componentes/cabecera
+ */
+
+import { obtenerSesion, cerrarSesion } from '../datos/sesion.js';
+import { guardarAvisoPendiente } from '../avisos.js';
+
+/**
+ * Comprueba el acceso a una página privada.
+ * Redirige a index.html si no hay sesión, o a listado.html si no es administrador en páginas protegidas.
+ * @param {Object} [opciones={}]
+ * @param {boolean} [opciones.soloAdmin=false]
+ * @param {Storage} [opciones.almacen=sessionStorage]
+ * @param {Location} [opciones.localizacion=window.location]
+ * @returns {{nombreUsuario: string, rol: 'usuario'|'administrador'}|null}
+ */
+export function protegerPagina({
+  soloAdmin = false,
+  almacen = sessionStorage,
+  localizacion = window.location,
+} = {}) {
+  const sesion = obtenerSesion(almacen);
+
+  if (!sesion) {
+    guardarAvisoPendiente('Debes iniciar sesión para acceder', 'warning');
+    localizacion.replace('index.html');
+    return null;
+  }
+
+  if (soloAdmin &amp;&amp; sesion.rol !== 'administrador') {
+    guardarAvisoPendiente('Acceso denegado: solo administradores pueden ver esa página', 'danger');
+    localizacion.replace('listado.html');
+    return null;
+  }
+
+  return sesion;
+}
+
+/**
+ * Renderiza la cabecera compartida para páginas privadas.
+ * @param {HTMLElement} contenedor - Elemento donde insertar la cabecera (&lt;header>).
+ * @param {{nombreUsuario: string, rol: 'usuario'|'administrador'}} sesion
+ * @param {string} paginaActual - Nombre del archivo actual (ej. 'listado.html').
+ * @param {Storage} [almacen=sessionStorage]
+ * @param {Location} [localizacion=window.location]
+ * @listens MouseEvent#click
+ */
+export function renderizarCabecera(
+  contenedor,
+  sesion,
+  paginaActual,
+  almacen = sessionStorage,
+  localizacion = window.location,
+) {
+  if (!contenedor || !sesion) return;
+
+  const esAdmin = sesion.rol === 'administrador';
+  const rolBadge = esAdmin
+    ? '&lt;span class="badge bg-warning text-dark badge-role ms-1">Profesor (Admin)&lt;/span>'
+    : '&lt;span class="badge bg-secondary badge-role ms-1">Entrenador&lt;/span>';
+
+  const menuAdmin = esAdmin
+    ? `&lt;li class="nav-item">
+         &lt;a class="nav-link ${paginaActual === 'usuarios.html' ? 'active font-weight-bold text-primary' : ''}" 
+            href="usuarios.html" id="nav-usuarios">
+           👥 Usuarios
+         &lt;/a>
+       &lt;/li>`
+    : '';
+
+  contenedor.innerHTML = `
+    &lt;nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+      &lt;div class="container-fluid">
+        &lt;a class="navbar-brand navbar-brand-poke d-flex align-items-center gap-2" href="listado.html">
+          &lt;img src="img/logo.png" alt="Logo PokeMemories" width="34" height="34" class="rounded-circle shadow-sm" />
+          &lt;span class="fw-bold">PokeMemories&lt;/span>
+        &lt;/a>
+        &lt;div class="d-flex align-items-center">
+          &lt;ul class="navbar-nav flex-row gap-3 me-auto">
+            &lt;li class="nav-item">
+              &lt;a class="nav-link ${paginaActual === 'listado.html' ? 'active text-primary' : ''}" 
+                 href="listado.html" id="nav-listado">
+                🏆 Recuerdos
+              &lt;/a>
+            &lt;/li>
+            &lt;li class="nav-item">
+              &lt;a class="nav-link ${paginaActual === 'ficha.html' ? 'active text-primary' : ''}" 
+                 href="ficha.html" id="nav-nueva-partida">
+                ➕ Nueva Partida
+              &lt;/a>
+            &lt;/li>
+            ${menuAdmin}
+          &lt;/ul>
+        &lt;/div>
+        &lt;div class="d-flex align-items-center gap-3">
+          &lt;span class="navbar-text text-light small d-none d-md-inline" id="info-usuario-activo">
+            👤 &lt;strong>${sesion.nombreUsuario}&lt;/strong> ${rolBadge}
+          &lt;/span>
+          &lt;button type="button" class="btn btn-outline-danger btn-sm" id="btn-cerrar-sesion">
+            Cerrar sesión
+          &lt;/button>
+        &lt;/div>
+      &lt;/div>
+    &lt;/nav>
+  `;
+
+  const btnCerrar = contenedor.querySelector('#btn-cerrar-sesion');
+  if (btnCerrar) {
+    btnCerrar.addEventListener('click', () => {
+      cerrarSesion(almacen);
+      guardarAvisoPendiente('Sesión cerrada correctamente', 'info');
+      localizacion.replace('index.html');
+    });
+  }
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-avisos.html">avisos</a></li><li><a href="module-clave.html">clave</a></li><li><a href="module-componentes_cabecera.html">componentes/cabecera</a></li><li><a href="module-componentes_claveVisible.html">componentes/claveVisible</a></li><li><a href="module-componentes_paginacion.html">componentes/paginacion</a></li><li><a href="module-componentes_validacionFormulario.html">componentes/validacionFormulario</a></li><li><a href="module-datos_ediciones.html">datos/ediciones</a></li><li><a href="module-datos_partidas.html">datos/partidas</a></li><li><a href="module-datos_sesion.html">datos/sesion</a></li><li><a href="module-datos_usuarios.html">datos/usuarios</a></li><li><a href="module-paginacion.html">paginacion</a></li><li><a href="module-paginas_ficha.html">paginas/ficha</a></li><li><a href="module-paginas_listado.html">paginas/listado</a></li><li><a href="module-paginas_login.html">paginas/login</a></li><li><a href="module-paginas_registro.html">paginas/registro</a></li><li><a href="module-paginas_usuarios.html">paginas/usuarios</a></li><li><a href="module-validadores.html">validadores</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 18:47:31 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

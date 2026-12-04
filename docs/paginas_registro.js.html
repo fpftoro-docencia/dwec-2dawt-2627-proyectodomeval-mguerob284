@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: paginas/registro.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: paginas/registro.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>﻿/**
+ * Lógica del formulario de registro de entrenadores (`registro.html`).
+ *
+ * Elementos HTML requeridos:
+ * - `#zona-avisos`, `#form-registro`
+ * - `#usuario`, `#email`, `#clave`, `#repetir-clave`, `#aceptar-terminos`, `#btn-registrarse`
+ * - `#req-longitud`, `#req-minuscula`, `#req-mayuscula`, `#req-cifra`
+ * - `#error-usuario`, `#error-email`, `#error-clave`, `#error-repetir-clave`, `#error-terminos`
+ *
+ * @module paginas/registro
+ */
+
+import { resumirClave } from '../clave.js';
+import { registrarUsuario, existeUsuario } from '../datos/usuarios.js';
+import { guardarSesion, haySesion } from '../datos/sesion.js';
+import { analizarRequisitosClave, validarRepeticionClave } from '../validadores.js';
+import { lanzarAviso, guardarAvisoPendiente, inicializarAvisos } from '../avisos.js';
+import { vincularBotonesVerClave } from '../componentes/claveVisible.js';
+import { configurarValidacionFormulario } from '../componentes/validacionFormulario.js';
+
+/**
+ * Inicializa la página de registro con validación accesible en tiempo real.
+ * @param {Object} [deps={}]
+ * @param {Document} [deps.doc=document]
+ * @param {Storage} [deps.almacenUsuarios=localStorage]
+ * @param {Storage} [deps.almacenSesion=sessionStorage]
+ * @param {Location} [deps.localizacion=window.location]
+ * @param {Function} [deps.resumidor=resumirClave]
+ * @fires CustomEvent#aviso
+ * @listens InputEvent#input
+ * @listens SubmitEvent#submit
+ */
+export function iniciarRegistro({
+  doc = document,
+  almacenUsuarios = localStorage,
+  almacenSesion = sessionStorage,
+  localizacion = window.location,
+  resumidor = resumirClave,
+} = {}) {
+  inicializarAvisos(doc);
+
+  if (haySesion(almacenSesion)) {
+    localizacion.replace('listado.html');
+    return;
+  }
+
+  const formulario = doc.getElementById('form-registro');
+  if (!formulario) return;
+
+  vincularBotonesVerClave(formulario, doc);
+
+  const campoUsuario = doc.getElementById('usuario');
+  const campoEmail = doc.getElementById('email');
+  const campoClave = doc.getElementById('clave');
+  const botonRegistro = doc.getElementById('btn-registrarse');
+
+  const reqLongitud = doc.getElementById('req-longitud');
+  const reqMinuscula = doc.getElementById('req-minuscula');
+  const reqMayuscula = doc.getElementById('req-mayuscula');
+  const reqCifra = doc.getElementById('req-cifra');
+
+  /**
+   * Actualiza un indicador visual de requisito de contraseña.
+   * @param {HTMLElement|null} el
+   * @param {boolean} cumplido
+   */
+  function actualizarElementoRequisito(el, cumplido) {
+    if (!el) return;
+    const textoBase = el.dataset.texto || el.textContent.replace(/^[✓✗•]\s*/, '');
+    if (cumplido) {
+      el.classList.add('cumplido');
+      el.classList.remove('pendiente');
+      el.textContent = `✓ ${textoBase}`;
+    } else {
+      el.classList.remove('cumplido');
+      el.classList.add('pendiente');
+      el.textContent = `• ${textoBase}`;
+    }
+  }
+
+  /**
+   * Actualiza los indicadores visuales de los 4 requisitos de contraseña en vivo.
+   */
+  function actualizarIndicadoresClave() {
+    const analisis = analizarRequisitosClave(campoClave.value);
+    actualizarElementoRequisito(reqLongitud, analisis.longitud);
+    actualizarElementoRequisito(reqMinuscula, analisis.minuscula);
+    actualizarElementoRequisito(reqMayuscula, analisis.mayuscula);
+    actualizarElementoRequisito(reqCifra, analisis.cifra);
+  }
+
+  campoClave.addEventListener('input', actualizarIndicadoresClave);
+
+  const validador = configurarValidacionFormulario(formulario, {
+    doc,
+    reglasExtra: {
+      usuario: (campo) =>
+        existeUsuario(campo.value, almacenUsuarios)
+          ? { valido: false, motivo: 'El nombre de entrenador ya está en uso, elige otro' }
+          : { valido: true },
+      'repetir-clave': (campo) => validarRepeticionClave(campoClave.value, campo.value),
+      'aceptar-terminos': (campo) =>
+        campo.checked
+          ? { valido: true }
+          : {
+              valido: false,
+              motivo: 'Debes aceptar las condiciones de PokeMemories para continuar',
+            },
+    },
+    dependencias: {
+      clave: ['repetir-clave'],
+    },
+  });
+
+  let procesandoEnvio = false;
+
+  formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+
+    if (procesandoEnvio) return;
+
+    const { valido, primerError } = validador.validarFormulario();
+    if (!valido) {
+      lanzarAviso(formulario, 'Revisa los campos marcados en rojo antes de registrarte', 'warning');
+      if (primerError) primerError.focus();
+      return;
+    }
+
+    try {
+      procesandoEnvio = true;
+      if (botonRegistro) {
+        botonRegistro.disabled = true;
+        botonRegistro.textContent = 'Registrando...';
+      }
+
+      const resumen = await resumidor(campoClave.value);
+      const nuevoUsuario = registrarUsuario(
+        {
+          nombreUsuario: campoUsuario.value,
+          email: campoEmail.value,
+          resumenClave: resumen,
+        },
+        almacenUsuarios,
+      );
+
+      guardarSesion(
+        {
+          nombreUsuario: nuevoUsuario.nombreUsuario,
+          rol: nuevoUsuario.rol,
+        },
+        almacenSesion,
+      );
+
+      const mensajeBienvenida =
+        nuevoUsuario.rol === 'administrador'
+          ? `¡Bienvenido, Profesor ${nuevoUsuario.nombreUsuario}! Eres el primer usuario registrado y tienes rol de Administrador`
+          : `¡Registro completado con éxito! Bienvenido a PokeMemories, ${nuevoUsuario.nombreUsuario}`;
+
+      guardarAvisoPendiente(mensajeBienvenida, 'success');
+      localizacion.replace('listado.html');
+    } catch (error) {
+      lanzarAviso(formulario, error.message || 'Error al procesar el registro', 'danger');
+    } finally {
+      procesandoEnvio = false;
+      if (botonRegistro) {
+        botonRegistro.disabled = false;
+        botonRegistro.textContent = 'Crear cuenta de Entrenador';
+      }
+    }
+  });
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-avisos.html">avisos</a></li><li><a href="module-clave.html">clave</a></li><li><a href="module-componentes_cabecera.html">componentes/cabecera</a></li><li><a href="module-componentes_claveVisible.html">componentes/claveVisible</a></li><li><a href="module-componentes_paginacion.html">componentes/paginacion</a></li><li><a href="module-componentes_validacionFormulario.html">componentes/validacionFormulario</a></li><li><a href="module-datos_ediciones.html">datos/ediciones</a></li><li><a href="module-datos_partidas.html">datos/partidas</a></li><li><a href="module-datos_sesion.html">datos/sesion</a></li><li><a href="module-datos_usuarios.html">datos/usuarios</a></li><li><a href="module-paginacion.html">paginacion</a></li><li><a href="module-paginas_ficha.html">paginas/ficha</a></li><li><a href="module-paginas_listado.html">paginas/listado</a></li><li><a href="module-paginas_login.html">paginas/login</a></li><li><a href="module-paginas_registro.html">paginas/registro</a></li><li><a href="module-paginas_usuarios.html">paginas/usuarios</a></li><li><a href="module-validadores.html">validadores</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 18:47:31 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Home</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Home</h1>
+
+    
+
+
+
+    
+
+
+    <h3> </h3>
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+    <section>
+        <article><p>﻿# PokeMemories · Salón de la Fama y Álbum de Recuerdos Pokémon</p>
+<p><img src="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/actions/workflows/ci.yml/badge.svg" alt="Integración continua"></p>
+<h2>Mi proyecto</h2>
+<p><strong>PokeMemories</strong> es una aplicación web pensada para entrenadores y aficionados a Pokémon que quieren inmortalizar, registrar y rememorar sus partidas y desafíos completados (ediciones como <em>HeartGold</em>, <em>Esmeralda</em>, <em>Platino</em>, <em>Rojo Fuego</em>, etc.).</p>
+<p>La aplicación permite registrar cada aventura en el navegador vinculando las horas de juego, la fecha de victoria en la Liga, la licencia oficial de entrenador y el equipo titular de 1 a 6 Pokémon (con sus motes, niveles y ataques insignia). Además, rinde homenaje especial a las <strong>«Leyendas Caídas»</strong>: aquellos Pokémon que no llegaron a la cima de la Liga porque cayeron en batallas épicas a lo largo del camino, pero cuya hazaña merece un lugar de honor en el recuerdo de la partida.</p>
+<p><strong>Web publicada:</strong> <a href="https://pokememories.vercel.app/">https://pokememories.vercel.app/</a></p>
+<h3>La entidad</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Control</th>
+<th style="text-align:center">Obligatorio</th>
+<th>Regla de validación</th>
+<th>Mensaje si no se cumple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Código de registro</strong></td>
+<td>Texto con prefijo automático (<code>POKE-XXX-</code>)</td>
+<td style="text-align:center">Sí</td>
+<td>Prefijo y siglas automáticos según la edición + 1 a 4 dígitos (<code>^\d{1,4}$</code>), normalizado a <code>^POKE-[A-Z]{3}-\d{4}$</code></td>
+<td>Introduce solo entre 1 y 4 dígitos (ej. 001 o 0042)</td>
+</tr>
+<tr>
+<td><strong>Título de la partida</strong></td>
+<td>Texto</td>
+<td style="text-align:center">Sí</td>
+<td>Longitud entre 3 y 40 caracteres</td>
+<td>El título debe tener entre 3 y 40 caracteres</td>
+</tr>
+<tr>
+<td><strong>Edición del juego</strong></td>
+<td>Selector visual de carátulas (<code>radio</code>)</td>
+<td style="text-align:center">Sí</td>
+<td>Coincidir con una de las 24 ediciones oficiales (hasta <em>Leyendas: Z-A</em>)</td>
+<td>Selecciona una edición oficial de la lista</td>
+</tr>
+<tr>
+<td><strong>Fecha de victoria</strong></td>
+<td>Fecha</td>
+<td style="text-align:center">Sí</td>
+<td>No puede ser posterior a la fecha actual (<code>max</code> dinámico)</td>
+<td>La fecha de victoria no puede estar en el futuro</td>
+</tr>
+<tr>
+<td><strong>Tiempo de juego</strong></td>
+<td>Texto</td>
+<td style="text-align:center">Sí</td>
+<td>Expresión regular <code>^\d{1,3}:[0-5]\d$</code></td>
+<td>Introduce el tiempo en formato Horas:Minutos (ej. 45:30)</td>
+</tr>
+<tr>
+<td><strong>ID de Entrenador</strong></td>
+<td>Texto</td>
+<td style="text-align:center">Sí</td>
+<td>Regex <code>^\d{5}-\d$</code> + cálculo del dígito de control (suma de los 5 dígitos módulo 10)</td>
+<td>El dígito de control del ID de Entrenador no es correcto</td>
+</tr>
+<tr>
+<td><strong>Modalidad de partida</strong></td>
+<td>Botones de opción (<code>radio</code>)</td>
+<td style="text-align:center">Sí</td>
+<td>Mutuamente excluyente: <code>Clásica</code> o <code>Locke</code></td>
+<td>Selecciona si la partida es Clásica o Locke</td>
+</tr>
+<tr>
+<td><strong>Modalidades Locke</strong> <em>(Condicional)</em></td>
+<td>Casillas (<code>checkbox</code>, varias a la vez)</td>
+<td style="text-align:center">Sí (si es <code>Locke</code>)</td>
+<td>Al menos una entre <code>Nuzlocke</code>, <code>Randomlocke</code>, <code>Vidalocke</code>, <code>Hardlocke</code> (<code>hidden</code> y <code>disabled</code> en <code>Clásica</code>)</td>
+<td>Selecciona al menos una modalidad de Locke</td>
+</tr>
+<tr>
+<td><strong>¿Hubo leyendas caídas?</strong></td>
+<td>Casilla</td>
+<td style="text-align:center">No</td>
+<td>Booleano</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Leyendas Caídas</strong> <em>(Sección condicional, 1 a 6)</em></td>
+<td>Plantilla <code>&lt;template&gt;</code> (<code>hidden</code> y <code>disabled</code> si no se marca)</td>
+<td style="text-align:center">Sí (si la casilla está activa)</td>
+<td>De 1 a 6 Pokémon caídos: especie (2-20), mote opcional (<code>¿Tiene mote?</code>, 2-20), nivel al caer (1-100) y hazaña/recuerdo (10-120 caracteres)</td>
+<td>Explica la hazaña de tu héroe caído (entre 10 y 120 caracteres)</td>
+</tr>
+<tr>
+<td><strong>Equipo Campeón</strong> <em>(Grupo dinámico)</em></td>
+<td>Plantilla <code>&lt;template&gt;</code> (1 a 6)</td>
+<td style="text-align:center">Sí</td>
+<td>Entre 1 y 6 miembros. Especie (2-20), mote opcional (<code>¿Tiene mote?</code>, 2-20), nivel (1-100) y Move Set opcional de hasta 4 ataques (2-30 caracteres cada uno)</td>
+<td>Debes registrar entre 1 y 6 Pokémon en el equipo</td>
+</tr>
+<tr>
+<td><strong>Notas de la aventura</strong></td>
+<td>Área de texto (<code>textarea</code>)</td>
+<td style="text-align:center">No</td>
+<td>Vacío o hasta 600 caracteres</td>
+<td>Las notas de la aventura no pueden superar los 600 caracteres</td>
+</tr>
+</tbody>
+</table>
+<h3>El registro de usuarios</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Control</th>
+<th>Regla</th>
+<th>Mensaje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nombre de usuario</strong></td>
+<td>Texto</td>
+<td>Expresión regular <code>^[a-zA-Z0-9_]{3,15}$</code> y no estar ya ocupado</td>
+<td>El nombre debe tener entre 3 y 15 letras, números o guiones bajos y estar libre</td>
+</tr>
+<tr>
+<td><strong>Correo electrónico</strong></td>
+<td>Email</td>
+<td>Formato de correo electrónico válido (<code>type=&quot;email&quot;</code>)</td>
+<td>Introduce una dirección de correo electrónico válida</td>
+</tr>
+<tr>
+<td><strong>Contraseña</strong></td>
+<td>Contraseña</td>
+<td>Mínimo 8 caracteres, al menos una mayúscula (<code>\p{Lu}</code>), una minúscula (<code>\p{Ll}</code>) y un dígito (<code>\d</code>)</td>
+<td>Debe tener al menos 8 caracteres, con mayúscula, minúscula y número</td>
+</tr>
+<tr>
+<td><strong>Repetir contraseña</strong></td>
+<td>Contraseña</td>
+<td>Coincidir exactamente con el campo de contraseña</td>
+<td>Las contraseñas no coinciden</td>
+</tr>
+<tr>
+<td><strong>Aceptación de condiciones</strong></td>
+<td>Casilla</td>
+<td>Casilla obligatoria marcada (<code>required</code>)</td>
+<td>Debes aceptar las condiciones de uso de PokeMemories</td>
+</tr>
+</tbody>
+</table>
+<h3>Páginas</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Acceso</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>Pública</td>
+<td>Inicio de sesión de entrenadores con control de doble envío y redirección al listado si ya hay sesión activa</td>
+</tr>
+<tr>
+<td><code>registro.html</code></td>
+<td>Pública</td>
+<td>Registro de nuevos entrenadores con validación en tiempo real de contraseña y sus requisitos visuales</td>
+</tr>
+<tr>
+<td><code>listado.html</code></td>
+<td>Privada (Usuarios)</td>
+<td>Vitrina de recuerdos de partidas con buscador sin tildes/mayúsculas (debounce), paginación y borrado con confirmación en <code>&lt;dialog&gt;</code></td>
+</tr>
+<tr>
+<td><code>ficha.html</code></td>
+<td>Privada (Usuarios)</td>
+<td>Formulario de alta y edición de partidas con selector visual de carátulas, campo condicional (leyendas caídas) y equipo de 1 a 6 Pokémon</td>
+</tr>
+<tr>
+<td><code>usuarios.html</code></td>
+<td>Privada (Solo Administradores)</td>
+<td>Panel de administración de entrenadores con buscador, paginación y asignación o retirada de permisos de administrador</td>
+</tr>
+</tbody>
+</table>
+<h2>Arquitectura y módulos</h2>
+<h3>Diagrama de módulos</h3>
+<pre class="prettyprint source lang-mermaid"><code>graph TD
+  subgraph Vistas [&quot;Páginas (Controladores)&quot;]
+    login[&quot;js/paginas/login.js&quot;]
+    registro[&quot;js/paginas/registro.js&quot;]
+    listado[&quot;js/paginas/listado.js&quot;]
+    ficha[&quot;js/paginas/ficha.js&quot;]
+    usuarios[&quot;js/paginas/usuarios.js&quot;]
+  end
+
+  subgraph Componentes [&quot;Componentes Reutilizables&quot;]
+    cabecera[&quot;js/componentes/cabecera.js&quot;]
+    claveVis[&quot;js/componentes/claveVisible.js&quot;]
+    valForm[&quot;js/componentes/validacionFormulario.js&quot;]
+    pagComp[&quot;js/componentes/paginacion.js&quot;]
+  end
+
+  subgraph Datos [&quot;Lógica y Almacenamiento&quot;]
+    modUsuarios[&quot;js/datos/usuarios.js&quot;]
+    modSesion[&quot;js/datos/sesion.js&quot;]
+    modPartidas[&quot;js/datos/partidas.js&quot;]
+    modEdiciones[&quot;js/datos/ediciones.js&quot;]
+  end
+
+  subgraph Utilidades [&quot;Utilidades Puras&quot;]
+    validadores[&quot;js/validadores.js&quot;]
+    paginacion[&quot;js/paginacion.js&quot;]
+    avisos[&quot;js/avisos.js&quot;]
+    clave[&quot;js/clave.js&quot;]
+  end
+
+  login --> cabecera
+  login --> avisos
+  login --> claveVis
+  login --> valForm
+  login --> modSesion
+  login --> modUsuarios
+  login --> clave
+
+  registro --> cabecera
+  registro --> avisos
+  registro --> claveVis
+  registro --> valForm
+  registro --> modSesion
+  registro --> modUsuarios
+  registro --> clave
+
+  listado --> cabecera
+  listado --> avisos
+  listado --> pagComp
+  listado --> modSesion
+  listado --> modPartidas
+  listado --> modEdiciones
+  listado --> paginacion
+
+  ficha --> cabecera
+  ficha --> avisos
+  ficha --> valForm
+  ficha --> modSesion
+  ficha --> modPartidas
+  ficha --> modEdiciones
+  ficha --> validadores
+
+  usuarios --> cabecera
+  usuarios --> avisos
+  usuarios --> pagComp
+  usuarios --> modSesion
+  usuarios --> modUsuarios
+  usuarios --> paginacion
+
+  valForm --> validadores
+  cabecera --> modSesion
+  cabecera --> avisos
+</code></pre>
+<h3>Tabla de módulos</h3>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Responsabilidad</th>
+<th style="text-align:center">¿Usa el DOM?</th>
+<th>Exportaciones principales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>js/validadores.js</code></td>
+<td>Funciones puras de validación de datos de usuario y partidas de Pokémon</td>
+<td style="text-align:center">No</td>
+<td><code>validarNombreUsuario</code>, <code>validarClave</code>, <code>validarCodigoRegistro</code>, <code>validarIdEntrenador</code>, <code>validarEdicion</code>, <code>validarTiempoJuego</code>, <code>validarEquipoPokemon</code>, etc.</td>
+</tr>
+<tr>
+<td><code>js/paginacion.js</code></td>
+<td>Lógica matemática pura de paginación y filtrado multi-palabra insensible a tildes</td>
+<td style="text-align:center">No</td>
+<td><code>paginar</code>, <code>normalizarTextoBusqueda</code>, <code>filtrarLista</code></td>
+</tr>
+<tr>
+<td><code>js/clave.js</code></td>
+<td>Cálculo asíncrono del resumen criptográfico SHA-256 de contraseñas</td>
+<td style="text-align:center">No</td>
+<td><code>resumirClave</code></td>
+</tr>
+<tr>
+<td><code>js/avisos.js</code></td>
+<td>Sistema desacoplado de avisos basado en eventos personalizados del DOM</td>
+<td style="text-align:center">Sí</td>
+<td><code>lanzarAviso</code>, <code>inicializarAvisos</code>, <code>guardarAvisoPendiente</code>, <code>consumirAvisoPendiente</code></td>
+</tr>
+<tr>
+<td><code>js/datos/usuarios.js</code></td>
+<td>CRUD tolerante a fallos de usuarios en almacenamiento web</td>
+<td style="text-align:center">No (usa Storage)</td>
+<td><code>obtenerUsuarios</code>, <code>guardarUsuarios</code>, <code>buscarUsuario</code>, <code>registrarUsuario</code>, <code>verificarCredenciales</code>, <code>cambiarRolUsuario</code></td>
+</tr>
+<tr>
+<td><code>js/datos/sesion.js</code></td>
+<td>Gestión de sesión activa de entrenador en sessionStorage</td>
+<td style="text-align:center">No (usa Storage)</td>
+<td><code>obtenerSesion</code>, <code>guardarSesion</code>, <code>cerrarSesion</code>, <code>haySesionActiva</code></td>
+</tr>
+<tr>
+<td><code>js/datos/partidas.js</code></td>
+<td>CRUD tolerante a fallos de recuerdos de partidas por usuario</td>
+<td style="text-align:center">No (usa Storage)</td>
+<td><code>obtenerPartidas</code>, <code>guardarPartidas</code>, <code>crearPartida</code>, <code>buscarPartidaPorId</code>, <code>actualizarPartida</code>, <code>borrarPartida</code></td>
+</tr>
+<tr>
+<td><code>js/datos/ediciones.js</code></td>
+<td>Catálogo de 24 ediciones Pokémon, rutas de carátulas, siglas y temas de color</td>
+<td style="text-align:center">No</td>
+<td><code>EDICIONES_OFICIALES</code>, <code>obtenerCaratulaEdicion</code>, <code>obtenerSiglasEdicion</code>, <code>obtenerTemaEdicion</code></td>
+</tr>
+<tr>
+<td><code>js/componentes/cabecera.js</code></td>
+<td>Renderizado accesible de barra de navegación y control de acceso privado</td>
+<td style="text-align:center">Sí</td>
+<td><code>protegerPagina</code>, <code>renderizarCabecera</code></td>
+</tr>
+<tr>
+<td><code>js/componentes/claveVisible.js</code></td>
+<td>Conmutador accesible de visibilidad de contraseñas (botón de ojo con SVG y ARIA)</td>
+<td style="text-align:center">Sí</td>
+<td><code>vincularAlternadorClave</code></td>
+</tr>
+<tr>
+<td><code>js/componentes/validacionFormulario.js</code></td>
+<td>Motor de validación en tiempo real en fase de captura con atributos ARIA</td>
+<td style="text-align:center">Sí</td>
+<td><code>configurarValidacionFormulario</code></td>
+</tr>
+<tr>
+<td><code>js/componentes/paginacion.js</code></td>
+<td>Controles de paginación con Bootstrap y sincronización bidireccional con la URL</td>
+<td style="text-align:center">Sí</td>
+<td><code>leerPaginaDeUrl</code>, <code>actualizarPaginaEnUrl</code>, <code>renderizarPaginacion</code>, <code>vincularPaginacion</code></td>
+</tr>
+<tr>
+<td><code>js/paginas/login.js</code></td>
+<td>Controlador de inicio de sesión (<code>index.html</code>)</td>
+<td style="text-align:center">Sí</td>
+<td><code>iniciarLogin</code></td>
+</tr>
+<tr>
+<td><code>js/paginas/registro.js</code></td>
+<td>Controlador de registro de usuarios (<code>registro.html</code>)</td>
+<td style="text-align:center">Sí</td>
+<td><code>iniciarRegistro</code></td>
+</tr>
+<tr>
+<td><code>js/paginas/listado.js</code></td>
+<td>Controlador de la vitrina de recuerdos y diálogo de borrado (<code>listado.html</code>)</td>
+<td style="text-align:center">Sí</td>
+<td><code>iniciarListado</code></td>
+</tr>
+<tr>
+<td><code>js/paginas/ficha.js</code></td>
+<td>Controlador de alta y edición de partidas con carátulas y grupos dinámicos (<code>ficha.html</code>)</td>
+<td style="text-align:center">Sí</td>
+<td><code>iniciarFicha</code></td>
+</tr>
+<tr>
+<td><code>js/paginas/usuarios.js</code></td>
+<td>Controlador de administración de entrenadores y gestión de roles (<code>usuarios.html</code>)</td>
+<td style="text-align:center">Sí</td>
+<td><code>iniciarUsuarios</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Patrones de diseño aplicados</h3>
+<ol>
+<li><strong>Patrón Estrategia (Strategy):</strong>
+<ul>
+<li>Implementado en el motor de validación <code>js/componentes/validacionFormulario.js</code> y el mapa <code>validadores</code> de <code>js/validadores.js</code>.</li>
+<li>Cada campo declara en su atributo HTML <code>data-validar=&quot;nombreRegla&quot;</code> la estrategia concreta que debe evaluarlo. El validador busca la función correspondiente en el diccionario sin necesidad de estructuras <code>switch</code> o <code>if/else</code> anidadas, permitiendo además inyectar <code>reglasExtra</code> personalizadas (como la validación de fecha dependiente de un reloj inyectado).</li>
+</ul>
+</li>
+<li><strong>Patrón Factoría / Estado (Factory &amp; State):</strong>
+<ul>
+<li>En <code>js/datos/partidas.js</code> y <code>js/datos/usuarios.js</code>, la creación de entidades normaliza las propiedades asegurando valores por defecto robustos ante estructuras incompletas o corruptas (UUID v4 nativo o determinista, arrays vacíos si no hay caídos, booleano normalizado).</li>
+<li>En la interfaz de usuario, las funciones <code>crearTarjetaPartida</code> y <code>crearFilaUsuario</code> actúan como factorías DOM: clonan plantillas <code>&lt;template&gt;</code>, rellenan su contenido de forma segura con <code>textContent</code> y configuran atributos de accesibilidad según el estado de la entidad.</li>
+</ul>
+</li>
+<li><strong>Inyección de Dependencias (Dependency Injection):</strong>
+<ul>
+<li>Todos los módulos de datos y controladores reciben sus dependencias de entorno (<code>almacenUsuarios</code>, <code>almacenPartidas</code>, <code>almacenSesion</code>, <code>doc</code>, <code>localizacion</code>, <code>historial</code>, <code>fechaReferencia</code>) como parámetros opcionales con valores predeterminados globales (<code>localStorage</code>, <code>sessionStorage</code>, <code>document</code>, <code>window.location</code>).</li>
+<li>Esto permite que en las pruebas de integración en happy-dom se puedan inyectar instancias de <code>AlmacenFalso</code> y espías de Vitest (<code>vi.fn()</code>), aislando por completo cada test sin ensuciar el estado del navegador ni depender de APIs de red.</li>
+</ul>
+</li>
+</ol>
+<h3>Documentación JSDoc</h3>
+<p>Todo el código fuente está documentado con anotaciones JSDoc descriptivas:</p>
+<ul>
+<li>Identificación de módulos con <code>@module</code>.</li>
+<li>Parámetros tipados con <code>@param {tipo} nombre - descripción</code>.</li>
+<li>Valores devueltos con <code>@returns {tipo}</code>.</li>
+<li>Eventos personalizados documentados con <code>@fires CustomEvent#aviso</code> y <code>@listens</code>.</li>
+<li>Definición de tipos de datos complejos con <code>@typedef {Object}</code>.</li>
+<li>Ejemplos de uso en funciones puras con <code>@example</code>.</li>
+</ul>
+<p>La documentación completa en formato HTML estático se genera ejecutando:</p>
+<pre class="prettyprint source lang-bash"><code>npm run docs
+</code></pre>
+<p>Los ficheros resultantes se guardan en el directorio <code>docs/</code>.</p>
+<h2>Cómo ejecutarlo</h2>
+<h3>Requisitos previos</h3>
+<ul>
+<li>Node.js 24 (o superior) y npm.</li>
+<li>Opcionalmente Docker y VS Code con la extensión <em>Dev Containers</em>.</li>
+</ul>
+<h3>Pasos de ejecución local</h3>
+<ol>
+<li>
+<p><strong>Entorno en Dev Container (recomendado):</strong></p>
+<ul>
+<li>Abrir la carpeta del proyecto en VS Code.</li>
+<li>Pulsar <code>F1</code> y seleccionar <strong>Dev Containers: Reopen in Container</strong>.</li>
+<li>El contenedor configura automáticamente Node.js 24, Chromium para Playwright y todas las extensiones de trabajo.</li>
+</ul>
+</li>
+<li>
+<p><strong>Servir la aplicación web localmente:</strong></p>
+<ul>
+<li>La aplicación corre sobre el puerto <code>3901</code>:<pre class="prettyprint source lang-bash"><code>npx --yes serve@14.2.6 --no-clipboard --listen 3901 .
+</code></pre>
+</li>
+<li>Abrir en el navegador: <a href="http://localhost:3901">http://localhost:3901</a></li>
+</ul>
+</li>
+<li>
+<p><strong>Ejecutar las comprobaciones y pruebas:</strong></p>
+<ul>
+<li>Pruebas unitarias y de integración:<pre class="prettyprint source lang-bash"><code>npm test
+</code></pre>
+</li>
+<li>Medición de cobertura con comprobación del umbral del 90 %:<pre class="prettyprint source lang-bash"><code>npm run coverage
+</code></pre>
+</li>
+<li>Pruebas de extremo a extremo con Playwright:<pre class="prettyprint source lang-bash"><code>npm run e2e
+</code></pre>
+</li>
+<li>Comprobación de reglas de código con ESLint:<pre class="prettyprint source lang-bash"><code>npm run lint
+</code></pre>
+</li>
+<li>Comprobación de formato con Prettier:<pre class="prettyprint source lang-bash"><code>npm run format:check
+</code></pre>
+</li>
+<li>Aplicar formato automático:<pre class="prettyprint source lang-bash"><code>npm run format
+</code></pre>
+</li>
+<li>Generar la documentación JSDoc:<pre class="prettyprint source lang-bash"><code>npm run docs
+</code></pre>
+</li>
+<li>Empaquetar la aplicación publicable en <code>dist/</code>:<pre class="prettyprint source lang-bash"><code>npm run build
+</code></pre>
+</li>
+</ul>
+</li>
+</ol>
+<h2>Almacenamiento y sesión</h2>
+<h3>Claves utilizadas</h3>
+<table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Almacenamiento</th>
+<th>Qué guarda</th>
+<th>Ejemplo de contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PokeMemories_usuarios</code></td>
+<td><code>localStorage</code></td>
+<td>Lista de entrenadores registrados con contraseñas resumidas y rol</td>
+<td><code>[{&quot;nombreUsuario&quot;:&quot;AshKetchum&quot;,&quot;email&quot;:&quot;ash@kanto.org&quot;,&quot;resumenClave&quot;:&quot;a665a45920...&quot;,&quot;rol&quot;:&quot;administrador&quot;,&quot;fechaRegistro&quot;:&quot;2026-11-19T10:00:00.000Z&quot;}]</code></td>
+</tr>
+<tr>
+<td><code>PokeMemories_sesion</code></td>
+<td><code>sessionStorage</code></td>
+<td>Datos del entrenador con sesión activa actualmente en la pestaña</td>
+<td><code>{&quot;nombreUsuario&quot;:&quot;AshKetchum&quot;,&quot;rol&quot;:&quot;administrador&quot;}</code></td>
+</tr>
+<tr>
+<td><code>PokeMemories_partidas_&lt;usuario&gt;</code></td>
+<td><code>localStorage</code></td>
+<td>Colección de recuerdos de partidas asociadas a un entrenador concreto</td>
+<td><code>[{&quot;id&quot;:&quot;a1b2c3d4-...&quot;,&quot;codigoRegistro&quot;:&quot;POKE-HGD-0042&quot;,&quot;titulo&quot;:&quot;Oro HeartGold en mi 3ds&quot;,&quot;edicion&quot;:&quot;HeartGold&quot;,&quot;fechaVictoria&quot;:&quot;2026-10-15&quot;,&quot;tiempoJuego&quot;:&quot;45:30&quot;,&quot;idEntrenador&quot;:&quot;00151-7&quot;,&quot;tipoPartida&quot;:&quot;Clásica&quot;,&quot;modalidadesLocke&quot;:[],&quot;huboLeyendasCaidas&quot;:false,&quot;leyendasCaidas&quot;:[],&quot;equipo&quot;:[{&quot;especie&quot;:&quot;Typhlosion&quot;,&quot;tieneMote&quot;:false,&quot;mote&quot;:&quot;Typhlosion&quot;,&quot;nivel&quot;:65,&quot;moveSet&quot;:[&quot;Lanzallamas&quot;,&quot;Terremoto&quot;]}],&quot;notasAventura&quot;:&quot;Gran final en la Meseta Añil&quot;}]</code></td>
+</tr>
+<tr>
+<td><code>PokeMemories_aviso_pendiente</code></td>
+<td><code>sessionStorage</code></td>
+<td>Mensaje flash informativo o de éxito pendiente de ser mostrado tras redirigir</td>
+<td><code>{&quot;mensaje&quot;:&quot;Recuerdo guardado en tu vitrina&quot;,&quot;tipo&quot;:&quot;success&quot;}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Justificación de cada ubicación</h3>
+<ul>
+<li><strong><code>localStorage</code> (persistente):</strong> Se usa para la colección de usuarios (<code>PokeMemories_usuarios</code>) y los recuerdos de cada entrenador (<code>PokeMemories_partidas_&lt;usuario&gt;</code>). Estas entidades representan información permanente del usuario que debe persistir entre sesiones, reinicios del navegador y diferentes pestañas.</li>
+<li><strong><code>sessionStorage</code> (volátil):</strong> Se utiliza para la sesión activa (<code>PokeMemories_sesion</code>) y los avisos pendientes entre páginas (<code>PokeMemories_aviso_pendiente</code>). La sesión solo debe permanecer mientras la pestaña o ventana del navegador esté abierta; al cerrarla, la sesión expira automáticamente garantizando privacidad. Los avisos pendientes se consumen y eliminan inmediatamente en la página de destino para evitar repeticiones.</li>
+</ul>
+<h3>Control de roles y protección de páginas</h3>
+<ul>
+<li>La función <code>protegerPagina</code> (en <code>js/componentes/cabecera.js</code>) se ejecuta al arrancar cada página privada (<code>listado.html</code>, <code>ficha.html</code>, <code>usuarios.html</code>):
+<ol>
+<li>Si no hay sesión válida en <code>sessionStorage</code>, almacena un aviso pendiente y redirige inmediatamente a <code>index.html</code>.</li>
+<li>En páginas restringidas (<code>soloAdmin: true</code>, como <code>usuarios.html</code>), comprueba además si <code>sesion.rol === 'administrador'</code>. Si no lo es, emite un aviso de acceso denegado y redirige a <code>listado.html</code>.</li>
+</ol>
+</li>
+<li>En la interfaz, la cabecera oculta el enlace a <code>👥 Usuarios</code> si el entrenador no es administrador.</li>
+<li>En la zona de administración, el administrador conectado tiene deshabilitado el botón de retirarse a sí mismo los privilegios de administrador (<code>disabled=&quot;true&quot;</code> con <code>title</code> y <code>aria-describedby</code>), evitando que el sistema quede sin administradores por accidente.</li>
+</ul>
+<h3>Por qué este sistema de sesión en cliente no es seguro</h3>
+<p>En una aplicación web puramente del lado del cliente (sin backend):</p>
+<ul>
+<li><strong>Cualquier usuario puede abrir las DevTools</strong> (<code>F12</code>), acceder a la pestaña <strong>Application -&gt; Session Storage</strong>, editar el valor de <code>PokeMemories_sesion</code> y cambiar su rol de <code>&quot;usuario&quot;</code> a <code>&quot;administrador&quot;</code>. Al recargar, el código en JavaScript leerá ese nuevo valor y le concederá acceso a <code>usuarios.html</code>.</li>
+<li>Del mismo modo, el usuario puede manipular o borrar datos ajenos modificando las claves de <code>localStorage</code>.</li>
+<li><strong>Cómo se implementa en una aplicación real:</strong> La autenticación se delega en un servidor seguro con base de datos. La sesión se gestiona mediante cookies firmadas con atributos <code>HttpOnly</code>, <code>Secure</code> y <code>SameSite=Strict</code>, o mediante tokens criptográficos (JWT) validados en cada petición por una API en el servidor. El cliente jamás decide qué permisos tiene: cualquier intento de alterar la interfaz es rechazado por el servidor con un código <code>401 Unauthorized</code> o <code>403 Forbidden</code>.</li>
+</ul>
+<h2>Funcionalidad y formularios</h2>
+<h3>1. Sesión y registro</h3>
+<ul>
+<li><strong>Formulario de login (<code>index.html</code>):</strong> Autentica al entrenador comparando el hash SHA-256 de la contraseña introducida con el almacenado. Si ya existe sesión activa, redirige automáticamente a <code>listado.html</code>. Cuenta con prevención de doble envío desactivando el botón mientras se procesa la contraseña.</li>
+<li><strong>Formulario de registro (<code>registro.html</code>):</strong> Asigna el rol de administrador únicamente al primer usuario registrado en el sistema. Los siguientes reciben rol de usuario estándar. Incluye una lista visual de requisitos de contraseña (<code>#req-longitud</code>, <code>#req-minuscula</code>, <code>#req-mayuscula</code>, <code>#req-cifra</code>) que se actualizan dinámicamente en tiempo real (<code>input</code>) marcando en verde cada condición superada.</li>
+</ul>
+<h3>2. Listado y paginación</h3>
+<ul>
+<li><strong>Vitrina de recuerdos (<code>listado.html</code>):</strong> Renderiza las partidas del usuario conectado a partir de <code>&lt;template id=&quot;plantilla-partida&quot;&gt;</code>.</li>
+<li>Cada tarjeta muestra la carátula oficial local, el código con prefijo, el título, una insignia con el color representativo de la edición, chips con el equipo campeón (<code>Pikachu lvl.100</code> o <code>Antoñito (Pikachu) lvl.100</code> si tiene mote) y el bloque tributo a las leyendas caídas.</li>
+<li><strong>Vista detallada (<code>#dialogo-detalle</code>):</strong> Al pulsar «👁 Ver», se abre un <code>&lt;dialog&gt;</code> accesible con la carátula, resumen de la partida, el <strong>Move Set</strong> completo de cada Pokémon, el homenaje a las leyendas caídas y las <strong>notas de la aventura</strong>.</li>
+<li><strong>Buscador con debounce:</strong> Permite buscar por título, edición, Pokémon del equipo, ataques del Move Set, modalidades Locke, notas o hazañas de leyendas. Ignora mayúsculas y acentos gracias a <code>normalize('NFD')</code>. Espera 250 ms sin nuevas pulsaciones antes de filtrar para evitar bloqueos del hilo principal. Al buscar, reinicia automáticamente la visualización a la página 1.</li>
+<li><strong>Paginación sincronizada:</strong> Divide los recuerdos en páginas de 6 elementos. La página activa se refleja en la URL mediante <code>?pagina=X</code> usando <code>history.replaceState</code> para permitir recargar o compartir la vista.</li>
+<li><strong>Borrado con <code>&lt;dialog&gt;</code> modal:</strong> Al pulsar «🗑️ Borrar», se abre un diálogo nativo <code>&lt;dialog&gt;</code> accesible que solicita confirmación explícita indicando el título de la partida. Si se confirma, la partida se elimina del almacenamiento y se emite un aviso accesible.</li>
+</ul>
+<h3>3. Ficha de partida y grupos dinámicos</h3>
+<ul>
+<li><strong>Selector visual de carátulas (<code>ficha.html</code>):</strong> Galería horizontal con 24 carátulas locales de Pokémon. Al pulsar una carátula, se activa su botón de opción (<code>radio</code>), se adapta el color temático de la insignia superior y se actualizan automáticamente las siglas del prefijo <code>POKE-XXX-</code>.</li>
+<li><strong>Código de registro:</strong> El usuario solo debe rellenar el número de 1 a 4 dígitos (<code>#codigo-numero</code>), el cual se normaliza automáticamente rellenando con ceros a la izquierda (ej. <code>0042</code>) para formar <code>POKE-HGD-0042</code>.</li>
+<li><strong>Modalidades de partida:</strong> Botones de opción mutuamente excluyentes entre <code>Clásica</code> y <code>Locke</code>. Si se marca <code>Locke</code>, se desbloquea el grupo condicional de casillas de verificación (<code>Nuzlocke</code>, <code>Randomlocke</code>, <code>Vidalocke</code>, <code>Hardlocke</code>), las cuales permanecen ocultas (<code>hidden</code>) y deshabilitadas (<code>disabled</code>) en modo Clásica.</li>
+<li><strong>¿Hubo leyendas caídas?:</strong> Casilla condicional que, al ser activada, revela el bloque especial de homenaje a héroes caídos (<code>#bloque-leyendas-caidas</code>) y habilita entre 1 y 6 filas para inmortalizar Pokémon con su especie, mote opcional (<code>¿Tiene mote?</code>), nivel al caer y hazaña heroica en el corazón.</li>
+<li><strong>Grupo dinámico de Equipo Campeón:</strong> Permite añadir entre 1 y 6 miembros titulares, indicando su especie, mote opcional (<code>¿Tiene mote?</code>), nivel y un <strong>Move Set</strong> opcional de hasta 4 ataques (<code>pokemonAtaque1</code>–<code>pokemonAtaque4</code>). Si se alcanza el máximo (6), el botón de añadir se deshabilita; si solo queda 1, los botones de quitar se deshabilitan para asegurar que el equipo tenga siempre al menos un campeón.</li>
+<li><strong>Lectura con <code>FormData</code>:</strong> Al enviar el formulario, los datos se leen usando <code>new FormData(formulario)</code>. Los campos individuales se leen con <code>get('nombre')</code> y los grupos repetidos (como <code>pokemonEspecie</code>, <code>pokemonNivel</code>, <code>pokemonAtaque1</code>–<code>4</code>, <code>modalidadesLocke</code>) con <code>getAll('nombre')</code>.</li>
+<li><strong>Modo edición:</strong> Si la URL incluye <code>?id=&lt;id&gt;</code>, la ficha cambia su título a «✏️ Editar Recuerdo de Partida», precarga todos los datos del recuerdo correspondiente y modifica el botón de envío a «Guardar cambios».</li>
+</ul>
+<h3>4. Zona de administración de entrenadores</h3>
+<ul>
+<li><strong>Panel de control (<code>usuarios.html</code>):</strong> Muestra la tabla de todos los usuarios registrados clonando <code>&lt;template id=&quot;plantilla-usuario&quot;&gt;</code>.</li>
+<li>Cuenta con buscador multi-palabra con debounce de 250 ms y paginación en bloques de 8 usuarios.</li>
+<li>Permite cambiar el rol de cualquier usuario entre <code>usuario</code> y <code>administrador</code> en un solo clic mediante delegación de eventos.</li>
+<li>El usuario conectado tiene su fila marcada con la insignia <code>(Tú)</code> y el botón de auto-degradación permanentemente deshabilitado para impedir que el sistema se quede sin administradores.</li>
+</ul>
+<h3>Tabla de expresiones regulares</h3>
+<table>
+<thead>
+<tr>
+<th>Expresión regular</th>
+<th>Validador / Función</th>
+<th>Texto que acepta (Ejemplo)</th>
+<th>Explicación de partes y flags</th>
+<th>Responsabilidad de la regex vs código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>^[a-zA-Z0-9_]{3,15}$</code></td>
+<td><code>validarNombreUsuario</code></td>
+<td><code>AshKetchum</code></td>
+<td><code>^</code> inicio, <code>[a-zA-Z0-9_]</code> caracteres alfanuméricos y guion bajo, <code>{3,15}</code> longitud mínima 3 y máxima 15, <code>$</code> fin</td>
+<td>La regex valida caracteres y longitud; el código JS comprueba que el nombre no esté ya registrado en el almacenamiento</td>
+</tr>
+<tr>
+<td><code>^[^\s@]+@[^\s@]+\.[^\s@]+$</code></td>
+<td><code>validarEmail</code></td>
+<td><code>ash@kanto.org</code></td>
+<td>Valida que contenga texto sin espacios antes de la <code>@</code>, dominio sin espacios y extensión tras el punto</td>
+<td>La regex valida la estructura sintáctica básica del correo</td>
+</tr>
+<tr>
+<td><code>\p{Ll}</code></td>
+<td><code>validarRequisitosClave</code></td>
+<td><code>a</code>, <code>ñ</code>, <code>é</code></td>
+<td>Flag <code>u</code> (Unicode). Comprueba la presencia de al menos una letra minúscula internacional</td>
+<td>La regex comprueba la categoría; el código verifica el conjunto de las 4 condiciones</td>
+</tr>
+<tr>
+<td><code>\p{Lu}</code></td>
+<td><code>validarRequisitosClave</code></td>
+<td><code>A</code>, <code>Ñ</code>, <code>P</code></td>
+<td>Flag <code>u</code> (Unicode). Comprueba la presencia de al menos una letra mayúscula internacional</td>
+<td>La regex comprueba la categoría de mayúscula</td>
+</tr>
+<tr>
+<td><code>\d</code></td>
+<td><code>validarRequisitosClave</code></td>
+<td><code>7</code>, <code>0</code></td>
+<td>Comprueba la presencia de al menos un dígito numérico</td>
+<td>La regex detecta la presencia de números</td>
+</tr>
+<tr>
+<td><code>^\d{1,4}$</code></td>
+<td><code>validarNumeroRegistro</code></td>
+<td><code>42</code> o <code>0042</code></td>
+<td><code>^</code> inicio, <code>\d{1,4}</code> de 1 a 4 dígitos numéricos, <code>$</code> fin</td>
+<td>La regex comprueba los dígitos; el código aplica <code>.padStart(4, '0')</code> para construir el identificador final</td>
+</tr>
+<tr>
+<td><code>^POKE-[A-Z]{3}-\d{4}$</code></td>
+<td><code>validarCodigoRegistro</code></td>
+<td><code>POKE-HGD-0042</code></td>
+<td>Prefijo literal <code>POKE-</code>, 3 letras mayúsculas de siglas oficiales y 4 dígitos</td>
+<td>La regex valida el código normalizado completo</td>
+</tr>
+<tr>
+<td><code>^\d{1,3}:[0-5]\d$</code></td>
+<td><code>validarTiempoJuego</code></td>
+<td><code>45:30</code></td>
+<td><code>\d{1,3}</code> entre 1 y 3 dígitos para horas (0 a 999), <code>:</code> literal, <code>[0-5]\d</code> minutos válidos entre 00 y 59</td>
+<td>La regex valida el formato y rango de minutos; el código comprueba presencia obligatoria</td>
+</tr>
+<tr>
+<td><code>^\d{5}-\d$</code></td>
+<td><code>validarIdEntrenador</code></td>
+<td><code>00151-7</code></td>
+<td><code>\d{5}</code> exactamente 5 dígitos de tarjeta, <code>-</code> guion separador, <code>\d</code> un dígito de control</td>
+<td>La regex valida la forma; el algoritmo en JavaScript calcula la suma de los 5 dígitos % 10 y valida que coincida con el dígito de control</td>
+</tr>
+<tr>
+<td><code>^.{3,40}$</code></td>
+<td><code>validarTituloPartida</code></td>
+<td><code>Oro HeartGold en mi 3ds</code></td>
+<td>Cualquier carácter con longitud entre 3 y 40</td>
+<td>La regex comprueba la longitud; el código elimina espacios sobrantes con <code>trim()</code></td>
+</tr>
+<tr>
+<td><code>^.{2,20}$</code></td>
+<td><code>validarMotePokemon</code></td>
+<td><code>Typhlosion</code></td>
+<td>Longitud entre 2 y 20 caracteres</td>
+<td>La regex valida la longitud permitida para motes o nombres de especies Pokémon</td>
+</tr>
+<tr>
+<td><code>^.{2,30}$</code></td>
+<td><code>validarAtaqueOpcional</code> / <code>validarMovimientoClave</code></td>
+<td><code>Lanzallamas</code></td>
+<td>Longitud entre 2 y 30 caracteres (si no está vacío en Move Set)</td>
+<td>El código permite vacío en los 4 huecos opcionales de Move Set y comprueba longitud cuando se introduce un ataque</td>
+</tr>
+<tr>
+<td><code>^.{10,120}$</code></td>
+<td><code>validarMencionHonor</code></td>
+<td><code>Hizo un crítico, congeló y se tanqueó un A bocajarro</code></td>
+<td>Longitud entre 10 y 120 caracteres</td>
+<td>La regex valida la extensión de la hazaña en memoria de la leyenda caída</td>
+</tr>
+<tr>
+<td>Máx. 600 chars</td>
+<td><code>validarNotasAventura</code></td>
+<td><code>La medalla 7 me costó mucho</code></td>
+<td>Opcional: vacío o <code>limpio.length &lt;= 600</code></td>
+<td>El código recorta espacios y comprueba el límite máximo de 600 caracteres</td>
+</tr>
+</tbody>
+</table>
+<h2>Eventos</h2>
+<h3>Eventos en el HTML</h3>
+<p>Se aprovechan al máximo los mecanismos nativos del estándar HTML sin necesidad de código JavaScript adicional:</p>
+<ul>
+<li><strong>Envío con la tecla Intro:</strong> Todos los formularios se pueden enviar pulsando Intro en cualquier campo gracias a contener un <code>&lt;button type=&quot;submit&quot;&gt;</code>.</li>
+<li><strong>Desactivación de tooltips nativos con <code>novalidate</code>:</strong> Todos los <code>&lt;form&gt;</code> incluyen el atributo <code>novalidate</code>, lo que impide que el navegador muestre globos emergentes nativos discordantes con el diseño y permite gestionar la presentación accesible con clases de Bootstrap (<code>is-invalid</code>) y textos de ayuda.</li>
+<li><strong>Asociación semántica de etiquetas con <code>for</code> / <code>id</code>:</strong> Todos los <code>&lt;label&gt;</code> disponen de su correspondiente <code>for</code> apuntando al <code>id</code> del control, permitiendo que al hacer clic en el texto de la etiqueta se active o enfoque automáticamente el control correspondiente (incluidas las carátulas y casillas).</li>
+<li><strong>Control nativo <code>&lt;dialog&gt;</code>:</strong> Se utiliza el elemento estándar <code>&lt;dialog id=&quot;dialogo-borrar&quot;&gt;</code> para confirmar la eliminación de registros, aprovechando sus métodos nativos <code>.showModal()</code> y <code>.close()</code>, así como el cierre accesible con la tecla Escape.</li>
+<li><strong>Sin atributos <code>on*</code> en línea:</strong> No se utiliza ningún atributo <code>onclick</code>, <code>onsubmit</code> ni similares en el HTML, respetando la separación estricta entre la estructura de presentación y la lógica de comportamiento en módulos JavaScript.</li>
+</ul>
+<h3>Tipos de eventos</h3>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Elemento</th>
+<th>Por qué se eligió frente a otros parecidos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>submit</code></td>
+<td><code>&lt;form&gt;</code></td>
+<td>Frente a <code>click</code> en el botón, <code>submit</code> garantiza interceptar el envío tanto si el usuario hace clic como si pulsa la tecla Intro en cualquier campo de texto.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>&lt;input&gt;</code></td>
+<td>Frente a <code>change</code>, <code>input</code> se dispara de forma inmediata en cada pulsación de tecla, permitiendo la validación instantánea de campos tocados, la actualización de requisitos de contraseña y el filtrado reactivo con debounce.</td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td><code>&lt;input type=&quot;checkbox&quot;&gt;</code>, <code>&lt;input type=&quot;radio&quot;&gt;</code></td>
+<td>En casillas y botones de opción, <code>change</code> refleja fielmente el momento en que el estado marcado cambia, sin el ruido innecesario de eventos intermedios.</td>
+</tr>
+<tr>
+<td><code>blur</code></td>
+<td><code>&lt;input&gt;</code>, <code>&lt;select&gt;</code></td>
+<td>Frente a <code>focusout</code>, <code>blur</code> es el evento estándar de pérdida de foco. Dado que no burbujea, se intercepta en la fase de captura en el formulario para marcar los campos como «tocados» y mostrar errores justo al abandonarlos.</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td>Contenedores delegados</td>
+<td>Permite gestionar de forma centralizada pulsaciones en botones dinámicos (<code>data-accion=&quot;borrar&quot;</code>, <code>quitar-pokemon</code>, <code>cambiar-rol</code>).</td>
+</tr>
+<tr>
+<td><code>aviso</code> (<code>CustomEvent</code>)</td>
+<td>Elementos emisores</td>
+<td>Evento personalizado desacoplado que burbujea (<code>bubbles: true</code>) transportando en su <code>detail</code> el mensaje y la severidad de la alerta para que la cabecera lo pinte.</td>
+</tr>
+</tbody>
+</table>
+<h3>Propagación</h3>
+<h4>Tabla de oyentes de la aplicación</h4>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Dónde se registra</th>
+<th>Fase</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aviso</code></td>
+<td><code>document</code></td>
+<td>Burbuja</td>
+<td>Recibe cualquier alerta emitida por cualquier componente y renderiza el aviso accesible en <code>#zona-avisos</code>.</td>
+</tr>
+<tr>
+<td><code>blur</code></td>
+<td><code>&lt;form&gt;</code></td>
+<td><strong>Captura</strong> (<code>capture: true</code>)</td>
+<td>Intercepta la salida de cualquier campo hijo para validar y marcar el campo como tocado antes de que continúe el ciclo de foco.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>&lt;form&gt;</code></td>
+<td>Burbuja</td>
+<td>Revalida campos tocados en tiempo real y limpia los errores conforme el usuario corrige el dato.</td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td><code>&lt;form&gt;</code></td>
+<td>Burbuja</td>
+<td>Cancela el envío por defecto con <code>preventDefault()</code>, ejecuta la validación global y guarda o procesa la acción.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>#buscador-partidas</code> / <code>#buscador-usuarios</code></td>
+<td>Burbuja</td>
+<td>Inicia o reinicia el temporizador de debounce (250 ms) para filtrar los resultados sin saturar la CPU.</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td><code>#lista-partidas</code></td>
+<td>Burbuja</td>
+<td>Delegación de eventos para botones de editar y borrar partidas en tarjetas dinámicas.</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td><code>#lista-usuarios</code></td>
+<td>Burbuja</td>
+<td>Delegación de eventos para el cambio de rol de administradores en la tabla.</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td><code>#lista-equipo</code> / <code>#lista-leyendas</code></td>
+<td>Burbuja</td>
+<td>Delegación de eventos para quitar filas de Pokémon en grupos dinámicos.</td>
+</tr>
+<tr>
+<td><code>click</code></td>
+<td><code>#paginacion-partidas</code> / <code>#paginacion-usuarios</code></td>
+<td>Burbuja</td>
+<td>Delegación de eventos para navegar entre páginas numéricas, anterior y siguiente.</td>
+</tr>
+</tbody>
+</table>
+<h4>Delegación de eventos con <code>closest</code></h4>
+<p>En listas dinámicas como las tarjetas de recuerdos, la tabla de usuarios o las filas de Pokémon, no se asocian oyentes a cada botón individual. En su lugar, se asocia un único oyente al contenedor padre (<code>#lista-partidas</code>, <code>#lista-usuarios</code>, <code>#lista-equipo</code>). Al hacer clic, se utiliza <code>evento.target.closest('button[data-accion=&quot;...&quot;]')</code> para localizar el botón y leer sus atributos <code>data-*</code>. Esto ahorra memoria, evita fugas al añadir o eliminar elementos y garantiza que los nuevos elementos añadidos al vuelo funcionen de inmediato.</p>
+<h4>Uso de la fase de captura para <code>blur</code></h4>
+<p>El evento <code>blur</code> no se propaga hacia arriba en la fase de burbuja (según la especificación del DOM, <code>bubbles: false</code>). Para no tener que enlazar un oyente individual a cada uno de los inputs existentes o futuros del formulario, se añade un único oyente en el formulario en la fase de captura:</p>
+<pre class="prettyprint source lang-javascript"><code>formulario.addEventListener('blur', manejarSalidaCampo, true);
+</code></pre>
+<p>Cuando el foco sale de un control, el evento viaja desde la raíz del documento hacia el elemento objetivo pasando por el formulario durante la fase de captura, permitiendo que el validador marque el campo como tocado y muestre su mensaje de error en el momento oportuno.</p>
+<h2>Pruebas y cobertura</h2>
+<h3>Pirámide de pruebas</h3>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Fichero</th>
+<th>Qué prueba</th>
+<th style="text-align:center">Número de tests</th>
+<th>Justificación del nivel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unitario</strong></td>
+<td><code>tests/unitarios/validadores.test.js</code></td>
+<td>Funciones puras de validación de todos los campos con casos límite y <code>it.each</code></td>
+<td style="text-align:center">105</td>
+<td>Pruebas ultrarrápidas y exhaustivas sobre lógica de negocio pura sin dependencias externas</td>
+</tr>
+<tr>
+<td><strong>Unitario</strong></td>
+<td><code>tests/unitarios/paginacion.test.js</code></td>
+<td>Función pura <code>paginar</code>, primera y última página, página fuera de rango y lista vacía</td>
+<td style="text-align:center">5</td>
+<td>Comprueba la matemática pura de rangos y corte de arrays de forma aislada</td>
+</tr>
+<tr>
+<td><strong>Unitario</strong></td>
+<td><code>tests/unitarios/partidas.test.js</code></td>
+<td>CRUD en almacenamiento, asignación de UUID y tolerancia a JSON corrupto</td>
+<td style="text-align:center">5</td>
+<td>Valida el aislamiento y la resistencia ante datos dañados en el almacenamiento</td>
+</tr>
+<tr>
+<td><strong>Unitario</strong></td>
+<td><code>tests/unitarios/datos.test.js</code></td>
+<td>Usuarios, roles, credenciales, sesiones y resiliencia en almacenamiento</td>
+<td style="text-align:center">7</td>
+<td>Verifica el guardado seguro de usuarios y roles sin levantar navegadores reales</td>
+</tr>
+<tr>
+<td><strong>Integración</strong></td>
+<td><code>tests/integracion/listado.test.js</code></td>
+<td>Búsqueda con debounce (<code>vi.useFakeTimers()</code>), paginación, motes/singular-plural, modal <code>👁 Ver</code> y <code>&lt;dialog&gt;</code></td>
+<td style="text-align:center">5</td>
+<td>Prueba la interacción real del DOM en <code>listado.html</code> simulando al usuario con happy-dom</td>
+</tr>
+<tr>
+<td><strong>Integración</strong></td>
+<td><code>tests/integracion/ficha.test.js</code></td>
+<td>Validación al salir (<code>blur</code>) y al escribir (<code>input</code>), grupos dinámicos y envío con <code>FormData</code></td>
+<td style="text-align:center">5</td>
+<td>Prueba el ciclo completo del formulario de ficha y la persistencia exacta de datos</td>
+</tr>
+<tr>
+<td><strong>Integración</strong></td>
+<td><code>tests/integracion/usuarios.test.js</code></td>
+<td>Protección por rol (redirección de no-admin), tabla con plantillas y bloqueo de auto-degradación</td>
+<td style="text-align:center">5</td>
+<td>Garantiza que las reglas de seguridad y la gestión de permisos funcionen sobre el DOM</td>
+</tr>
+<tr>
+<td><strong>Extremo a extremo</strong></td>
+<td><code>e2e/sesion.spec.js</code></td>
+<td>Recorrido de sesión: registro de primer usuario (admin), ver menú Usuarios, cerrar sesión y reingreso</td>
+<td style="text-align:center">1</td>
+<td>Prueba el recorrido completo de usuario con un navegador Chromium real mediante Playwright</td>
+</tr>
+<tr>
+<td><strong>Extremo a extremo</strong></td>
+<td><code>e2e/crud.spec.js</code></td>
+<td>Recorrido CRUD y regresión visual de tarjetas ante títulos largos y múltiples modalidades Locke</td>
+<td style="text-align:center">2</td>
+<td>Verifica el comportamiento del sistema integrado y su diseño visual en un navegador real</td>
+</tr>
+<tr>
+<td><strong>Humo</strong></td>
+<td><code>e2e/humo.spec.js</code></td>
+<td>Comprueba que <code>index.html</code> y <code>registro.html</code> responden correctamente con sus formularios</td>
+<td style="text-align:center">1</td>
+<td>Verificación rápida contra la web publicada en Vercel antes de crear una Release</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total de pruebas del proyecto:</strong> <strong>141 pruebas automatizadas</strong> (137 en Vitest + 4 en Playwright) pasando al 100 %.</p>
+<h3>Dobles de prueba y simulación</h3>
+<ul>
+<li><strong>Almacenamiento (<code>AlmacenFalso</code>):</strong> Implementa la interfaz estándar de la Web Storage API (<code>getItem</code>, <code>setItem</code>, <code>removeItem</code>, <code>clear</code>) sobre un <code>Map</code> en memoria, asegurando que los datos se guarden como texto (igual que en los navegadores reales).</li>
+<li><strong>Navegación simulada:</strong> Se inyectan objetos de localización e historial con funciones espía (<code>vi.fn()</code>) para verificar llamadas a <code>replaceState</code> y redirecciones sin intentar cargar URLs externas en happy-dom.</li>
+<li><strong>Temporizadores falsos:</strong> En <code>listado.test.js</code> y <code>usuarios.test.js</code> se utiliza <code>vi.useFakeTimers()</code> y <code>vi.advanceTimersByTime(250)</code> para controlar con precisión de milisegundos las esperas de debounce.</li>
+</ul>
+<h3>Cobertura de código (<code>npm run coverage</code>)</h3>
+<p>El umbral de cobertura está fijado en un mínimo del <strong>90 % de líneas</strong> en <code>vitest.config.js</code> sobre las funciones puras (<code>js/validadores.js</code> y <code>js/paginacion.js</code>).</p>
+<p>Salida real de <code>npm run coverage</code>:</p>
+<pre class="prettyprint source lang-text"><code>> mi-aplicacion@1.0.0 coverage
+> vitest run --coverage
+
+ RUN  v5.1.0 C:/Users/ManuelGR/Documents/manugr/DWEC/ProyectoPersonalDOM
+      Coverage enabled with v8
+
+ ✓ tests/unitarios/paginacion.test.js (5 tests) 10ms
+ ✓ tests/unitarios/partidas.test.js (5 tests) 16ms
+ ✓ tests/unitarios/validadores.test.js (105 tests) 29ms
+ ✓ tests/unitarios/datos.test.js (7 tests) 18ms
+ ✓ tests/integracion/usuarios.test.js (5 tests) 92ms
+ ✓ tests/integracion/listado.test.js (5 tests) 131ms
+ ✓ tests/integracion/ficha.test.js (5 tests) 197ms
+
+ Test Files  7 passed (7)
+      Tests  137 passed (137)
+   Start at  13:26:08
+   Duration  1.62s (environment 75%, transform 11%, tests 6%, worker 4%, import 3%)
+
+ % Coverage report from v8
+----------------|---------|----------|---------|---------|-------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------|---------|----------|---------|---------|-------------------
+All files       |     100 |    99.53 |     100 |     100 |                   
+ paginacion.js  |     100 |      100 |     100 |     100 |                   
+ validadores.js |     100 |    99.47 |     100 |     100 | 507               
+----------------|---------|----------|---------|---------|-------------------
+</code></pre>
+<p>Salida real de <code>npm run e2e</code>:</p>
+<pre class="prettyprint source lang-text"><code>> mi-aplicacion@1.0.0 e2e
+> playwright test
+
+Running 4 tests using 3 workers
+
+  ok 2 [chromium] › e2e\humo.spec.js:4:3 › Prueba de humo: Web publicada (Requisito 26) › la página de inicio y el registro responden correctamente (488ms)
+  ok 3 [chromium] › e2e\sesion.spec.js:5:3 › Recorrido E2E: Ciclo de vida de la sesión (Requisito 21) › un usuario se registra como primer entrenador (admin), cierra sesión y vuelve a iniciar sesión (1.7s)
+  ok 1 [chromium] › e2e\crud.spec.js:5:3 › Recorrido E2E: Operaciones CRUD de recuerdos (Requisito 21) › un entrenador da de alta una partida, la edita, la borra con confirmación y persiste al recargar (3.8s)
+  ok 4 [chromium] › e2e\crud.spec.js:68:3 › Recorrido E2E: Operaciones CRUD de recuerdos (Requisito 21) › las tarjetas de recuerdos se adaptan a títulos largos y múltiples modalidades Locke sin desbordar (353ms)
+
+  4 passed (24.0s)
+</code></pre>
+<h2>Integración continua</h2>
+<h3>ESLint y Prettier</h3>
+<p>En <code>eslint.config.js</code> se mantienen activas las tres reglas de calidad añadidas:</p>
+<ol>
+<li><strong><code>camelcase</code> (<code>['error', { properties: 'never' }]</code>):</strong> Garantiza coherencia en la nomenclatura en todo el código.</li>
+<li><strong><code>no-console</code> (<code>['warn', { allow: ['warn', 'error'] }]</code>):</strong> Evita llamadas accidentales a <code>console.log</code>.</li>
+<li><strong><code>no-duplicate-imports</code> (<code>'error'</code>):</strong> Unifica las importaciones por módulo.</li>
+</ol>
+<h3>El workflow completo (Paso 2)</h3>
+<p>El archivo <code>.github/workflows/ci.yml</code> implementa el flujo completo de tres etapas coordinadas:</p>
+<ol>
+<li>
+<p><strong>Control de concurrencia:</strong></p>
+<pre class="prettyprint source lang-yaml"><code>concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+</code></pre>
+<p>Si se suben dos commits sucesivos a la misma rama, la ejecución anterior se cancela al instante para ahorrar minutos de cómputo en GitHub Actions.</p>
+</li>
+<li>
+<p><strong>Orden de ejecución y artefactos:</strong></p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Trabajo</th>
+<th>Espera a (<code>needs</code>)</th>
+<th>Pasos principales</th>
+<th>Artefacto subido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Calidad</code></td>
+<td>—</td>
+<td>Checkout (<code>@v7</code>), Node 24 con caché npm, <code>npm ci</code>, <code>npm run lint</code>, <code>npm run format:check</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Tests</code></td>
+<td><code>Calidad</code></td>
+<td>Checkout (<code>@v7</code>), Node 24 con caché npm, <code>npm ci</code>, <code>npm run coverage</code></td>
+<td><code>coverage/</code> (como <code>informe-cobertura</code>)</td>
+</tr>
+<tr>
+<td><code>E2E</code></td>
+<td><code>Tests</code></td>
+<td>Checkout (<code>@v7</code>), Node 24 con caché npm, <code>npm ci</code>, instalar Chromium (<code>npx playwright install --with-deps chromium</code>), <code>npm run e2e</code></td>
+<td><code>playwright-report/</code> (como <code>informe-playwright-fallo</code>, <strong>solo si algo falla</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Por qué están en este orden:</strong></p>
+<ul>
+<li><code>Calidad</code> se ejecuta en primer lugar porque es el trabajo más rápido: detecta fallos de sintaxis, reglas de estilo o formato en pocos segundos sin necesidad de arrancar frameworks de test.</li>
+<li><code>Tests</code> espera a <code>Calidad</code>: solo si el código está limpio se ejecutan las pruebas unitarias y de integración y se calcula la cobertura. Si los tests o el umbral del 90 % fallan, el pipeline se detiene aquí.</li>
+<li><code>E2E</code> espera a <code>Tests</code>: las pruebas de navegador completo son las más lentas y costosas en recursos (descarga e instalación del binario de Chromium). Si los tests unitarios o la calidad fallan, no tiene sentido malgastar tiempo instalando el navegador. Además, el informe detallado de Playwright solo se sube como artefacto si ocurre un fallo (<code>if: failure()</code>), optimizando el almacenamiento en GitHub.</li>
+</ul>
+<p><strong>Ejecución en verde con sus artefactos:</strong> <a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pulls">Pull Requests · Repositorio de PokeMemories</a></p>
+<h2>Despliegue continuo</h2>
+<p><strong>Web publicada:</strong> <a href="https://pokememories.vercel.app/">https://pokememories.vercel.app/</a></p>
+<h3>1. Configuración en Vercel</h3>
+<ul>
+<li><strong>Proyecto conectado a GitHub:</strong> Repositorio vinculado en Vercel con <em>Framework Preset</em> <code>Other</code>, comando de construcción <code>npm run build</code> (que ejecuta <code>scripts/construir.js</code> y copia HTML, CSS, JS, imágenes y <code>node_modules/bootstrap/dist/css/bootstrap.min.css</code> a <code>dist/</code>) y directorio de salida <code>dist</code> (reflejado también en <code>vercel.json</code>).</li>
+<li><strong>Protección de los despliegues desactivada:</strong> Se desactiva <em>Vercel Authentication</em> para que las vistas previas de cada <em>pull request</em> sean accesibles públicamente sin iniciar sesión y Playwright pueda ejecutar las pruebas contra ellas.</li>
+<li><strong><em>Deployment Checks</em>:</strong> Configurados en Vercel exigiendo los trabajos de <code>ci.yml</code> en GitHub Actions (<code>Calidad</code>, <code>Tests</code> y <code>E2E</code>). Mientras alguno de ellos no esté en verde, Vercel construye la nueva versión pero la retiene (<code>Production · Staged</code>) sin asignarla al dominio <code>https://pokememories.vercel.app/</code>. Una vez superados esos tres <em>checks</em>, Vercel promueve el despliegue y emite <code>deployment_status</code> en <code>success</code>, disparando <code>E2E desplegado</code> contra la URL real (evitando así el bloqueo circular que ocurriría si Vercel esperase a un <em>workflow</em> que depende de su propio <code>deployment_status</code>).</li>
+</ul>
+<h3>2. Workflows de despliegue y Release</h3>
+<ul>
+<li><strong><code>.github/workflows/despliegue.yml</code> (<code>E2E desplegado</code>):</strong> Escucha el evento <code>deployment_status</code> emitido por Vercel al terminar de construir una vista previa o un despliegue de producción. Si <code>github.event.deployment_status.state == 'success'</code>, instala Chromium y ejecuta <code>npm run e2e</code> usando como <code>BASE_URL</code> la dirección real del despliegue (<code>github.event.deployment_status.environment_url</code>). Si falla, sube <code>playwright-report/</code> como artefacto.</li>
+<li><strong><code>e2e/humo.spec.js</code> (Prueba de humo):</strong> Comprueba de forma rápida que <code>index.html</code> y <code>registro.html</code> responden con estado HTTP correcto, muestran el título <code>PokeMemories</code> y renderizan sus controles principales de acceso y registro.</li>
+<li><strong><code>.github/workflows/release.yml</code> (<code>Comprobar</code> → <code>Humo</code> → <code>Release</code>):</strong> Se dispara al subir cualquier <em>tag</em> <code>v*</code> (<code>contents: write</code>). Primero verifica calidad, formato y tests unitarios/integración (<code>Comprobar</code>), después lanza la prueba de humo contra <code>https://pokememories.vercel.app</code> (<code>Humo</code>) y, por último, construye <code>dist/</code>, lo empaqueta en <code>pokememories-&lt;tag&gt;.zip</code> y crea automáticamente la Release en GitHub con <code>gh release create --generate-notes</code>.</li>
+</ul>
+<h3>3. El camino de un cambio</h3>
+<ol>
+<li>Al hacer <code>git push</code> de una rama nueva y abrir una <em>pull request</em> contra <code>main</code>, se ejecutan en paralelo el <em>workflow</em> de integración continua (<code>Calidad</code> → <code>Tests</code> → <code>E2E</code> con <code>serve</code>) y la construcción de la <strong>vista previa</strong> en Vercel.</li>
+<li>Cuando la vista previa termina, Vercel deja un comentario con su URL temporal y emite <code>deployment_status</code>, disparando <code>E2E desplegado</code> (<code>despliegue.yml</code>) contra esa URL real.</li>
+<li>Si todas las comprobaciones pasan en verde y la vista previa funciona como se espera, se fusiona la <em>pull request</em> en <code>main</code>.</li>
+<li>Con el <code>push</code> a <code>main</code>, se repiten las comprobaciones y Vercel construye la nueva versión de producción, pero <strong>no la publica</strong> en <code>https://pokememories.vercel.app/</code> hasta que <code>Calidad</code>, <code>Tests</code> y <code>E2E</code> están en verde. Si alguno falla, la versión queda retenida y los usuarios siguen viendo la versión estable anterior. Cuando pasan, Vercel emite <code>deployment_status: success</code> y se ejecuta <code>E2E desplegado</code> sobre el entorno desplegado.</li>
+<li>Cuando el hito está listo, se crea y sube un <em>tag</em> (<code>v1.0</code>), lo que dispara <code>release.yml</code> para validar el código, pasar la prueba de humo en producción y publicar la Release descargable con el ZIP de <code>dist/</code>.</li>
+</ol>
+<h3>Evidencias</h3>
+<table>
+<thead>
+<tr>
+<th>Evidencia</th>
+<th>Enlace</th>
+<th>Captura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Pull request</em> con su vista previa y <code>E2E desplegado</code></td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5">PR #5</a> (<code>https://pokememories-git-feature-sprint-3-cierre-manuel-guerrero.vercel.app</code>)</td>
+<td><a href="img/pr-comprobaciones.png"><code>img/pr-comprobaciones.png</code></a></td>
+</tr>
+<tr>
+<td>Versión retenida por Vercel</td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/actions/runs/47339093884">Ejecución en rojo #47339093884</a></td>
+<td><a href="img/vercel-retenido.png"><code>img/vercel-retenido.png</code></a></td>
+</tr>
+<tr>
+<td>Release <code>v1.0</code></td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/releases/tag/v1.0">Release v1.0</a></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Simulación de la versión retenida:</strong></p>
+<ul>
+<li><strong>Qué se rompió a propósito:</strong> En el commit <code>05439c3</code> sobre <code>main</code> se modificó temporalmente la aserción del título esperado en <code>e2e/humo.spec.js</code> (<code>PokeMemories</code> → <code>PokeMemories-Prueba-Retenida</code>).</li>
+<li><strong>Qué ocurrió en GitHub Actions y Vercel:</strong> Los trabajos <code>Calidad</code> y <code>Tests</code> pasaron en verde, pero <code>E2E</code> falló en rojo (<a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/actions/runs/47339093884">ejecución 47339093884</a>). En Vercel, el despliegue de <code>05439c3</code> (<code>3GGhdqUPWUPNDi3NPCvAS9CK11A6</code>) quedó marcado como <strong><code>Checks Failed</code></strong> en estado <strong><code>Production · Staged</code></strong> (retenido), sin promoverse al dominio de producción.</li>
+<li><strong>Comprobación y recuperación:</strong> Se verificó que <code>https://pokememories.vercel.app/</code> seguía sirviendo la versión anterior intacta (<code>&lt;title&gt;PokeMemories · Iniciar Sesión&lt;/title&gt;</code>) y acto seguido se revirtió el cambio (<code>git revert 05439c3</code>), volviendo todo el pipeline a verde.</li>
+</ul>
+<p><img src="img/pr-comprobaciones.png" alt="Comprobaciones de la PR #5 con vista previa y E2E desplegado"></p>
+<p><img src="img/vercel-retenido.png" alt="Despliegue retenido en Vercel por fallo en Deployment Checks"></p>
+<h2>Organización del trabajo</h2>
+<h3>Definición de Hecho</h3>
+<ul>
+<li>[x] El código cumple con las reglas configuradas de ESLint sin errores ni avisos (<code>npm run lint</code>).</li>
+<li>[x] El código pasa la comprobación de formato con Prettier (<code>npm run format:check</code>).</li>
+<li>[x] La funcionalidad cuenta con pruebas unitarias o de integración según corresponda en la pirámide de pruebas (<code>npm test</code>).</li>
+<li>[x] Las funciones puras y validadores mantienen el umbral mínimo de cobertura del 90 % (<code>npm run coverage</code>).</li>
+<li>[x] El código está documentado mediante comentarios JSDoc (<code>@param</code>, <code>@returns</code>, <code>@fires</code>, <code>@listens</code>).</li>
+<li>[x] Los cambios se han desarrollado en su propia rama y se integran en <code>main</code> mediante una <em>pull request</em> con el <em>workflow</em> de CI en verde.</li>
+<li>[x] La tarea asociada en el tablero de Trello se mueve a la columna «Hecho».</li>
+</ul>
+<h3>Sprints</h3>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th><em>Tag</em></th>
+<th>Qué incluye</th>
+<th>Reflexión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>v0.1</code></td>
+<td>Usuarios, sesión y roles, con sus tests y la primera integración continua (Requisitos 1–12)</td>
+<td>El arranque del proyecto fue muy ágil gracias a definir primero la temática de PokeMemories, el logo propio y toda la planificación en Trello. Separar los módulos de datos con inyección del almacenamiento facilitó mucho el diseño de pruebas unitarias limpias. Para el Sprint 2 el objetivo será trabajar directamente dentro del Dev Container desde el primer minuto para ejecutar localmente <code>npm test</code>, cobertura y E2E antes de cada subida.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>v0.2</code></td>
+<td>El CRUD, la zona de administración, todas las pruebas y la integración continua completa (Requisitos 13–23)</td>
+<td>En este Sprint 2 se ha alcanzado la madurez funcional de PokeMemories: un CRUD completo con diseño temático de Pokéball en tres franjas, carátulas oficiales, grupos dinámicos (equipo campeón y leyendas caídas), zona de administración con protección contra auto-degradación y un motor de validación en tiempo real en fase de captura. Diseñar los tests de integración en happy-dom y los recorridos E2E en Playwright permitió detectar sutilezas como el comportamiento de las plantillas de tablas y asegurar un 100 % de líneas cubiertas en lógica pura. Para el Sprint 3 el foco será la publicación en Vercel y el pipeline de despliegue continuo con pruebas sobre el entorno desplegado.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>v1.0</code></td>
+<td>Despliegue continuo completo, vistas previas, release de GitHub y entrega final (Requisitos 24–29)</td>
+<td>En el Sprint 3 se ha cerrado el ciclo completo de entrega: empaquetado estático a <code>dist/</code> mediante <code>scripts/construir.js</code>, despliegue en Vercel (<code>https://pokememories.vercel.app/</code>), <em>workflows</em> de validación sobre despliegues (<code>despliegue.yml</code>) y publicación de Releases (<code>release.yml</code>) junto con mejoras funcionales como el Move Set de 4 ataques, la casilla opcional de mote y el diálogo detallado con notas de la aventura. Mantener pruebas independientes contra <code>serve</code> y contra la URL desplegada con <code>BASE_URL</code> asegura que ningún fallo de rutas o empaquetado llegue a producción.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tablero de Trello:</strong> <a href="https://trello.com/b/XHNkmnw1/pokememories">PokeMemories en Trello</a></p>
+<p><strong>Blog del proyecto:</strong> <a href="blog/README.md">blog/README.md</a></p>
+<h3>Ramas y versiones</h3>
+<p>Se utiliza integración mediante <strong><em>merge</em> en Pull Request</strong> para conservar íntegro el historial de commits de cada rama funcional (como exige el enunciado al no borrar las ramas fusionadas). El fichero <code>.gitignore</code> deja fuera <code>node_modules/</code> (dependencias instalables), <code>.env</code> (credenciales locales privadas de la API de Trello), <code>dist/</code>, <code>coverage/</code> y <code>playwright-report/</code> (artefactos generados automáticamente en build o en pruebas).</p>
+<table>
+<thead>
+<tr>
+<th>Rama</th>
+<th>Funcionalidad</th>
+<th><em>Pull request</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feature/sprint-1-autenticacion</code></td>
+<td>Páginas base, usuarios, sesión, roles, login, registro, avisos, tests unitarios y CI paso 1</td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/2">PR #2</a></td>
+</tr>
+<tr>
+<td><code>feature/sprint-2-ficha-admin-validacion</code></td>
+<td>CRUD completo, vitrina de recuerdos, carátulas oficiales, grupos dinámicos, zona admin, validación accesible, pirámide de tests y CI paso 2</td>
+<td>Fusión directa en <code>main</code> (Sprint 2)</td>
+</tr>
+<tr>
+<td><code>feature/sprint-3-moveset-y-mejoras</code></td>
+<td>Move Set de 4 ataques, vista Ver con notas de aventura, <code>vercel.json</code>, <code>e2e/humo.spec.js</code> y workflows <code>despliegue.yml</code> / <code>release.yml</code></td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/3">PR #3</a></td>
+</tr>
+<tr>
+<td><code>feature/sprint-3-cierre</code></td>
+<td>JSDoc <code>@listens</code>, actualización completa de <code>README.md</code>, <code>blog/README.md</code> y <code>CONTEXTO.md</code></td>
+<td><a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/4">PR #4</a> y <a href="https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5">PR #5</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Versión de entrega:</strong> <code>v1.0</code></p></article>
+    </section>
+
+
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-avisos.html">avisos</a></li><li><a href="module-clave.html">clave</a></li><li><a href="module-componentes_cabecera.html">componentes/cabecera</a></li><li><a href="module-componentes_claveVisible.html">componentes/claveVisible</a></li><li><a href="module-componentes_paginacion.html">componentes/paginacion</a></li><li><a href="module-componentes_validacionFormulario.html">componentes/validacionFormulario</a></li><li><a href="module-datos_ediciones.html">datos/ediciones</a></li><li><a href="module-datos_partidas.html">datos/partidas</a></li><li><a href="module-datos_sesion.html">datos/sesion</a></li><li><a href="module-datos_usuarios.html">datos/usuarios</a></li><li><a href="module-paginacion.html">paginacion</a></li><li><a href="module-paginas_ficha.html">paginas/ficha</a></li><li><a href="module-paginas_listado.html">paginas/listado</a></li><li><a href="module-paginas_login.html">paginas/login</a></li><li><a href="module-paginas_registro.html">paginas/registro</a></li><li><a href="module-paginas_usuarios.html">paginas/usuarios</a></li><li><a href="module-validadores.html">validadores</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 18:47:31 GMT+0000 (Coordinated Universal Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
