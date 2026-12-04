@@ -90,7 +90,7 @@
 * **Web publicada en Vercel:** `https://pokememories.vercel.app/`
 * **Progreso en Trello (`https://trello.com/b/XHNkmnw1/pokememories`):**
   * ✅ **Sprint 1 (`v0.1`), Sprint 2 (`v0.2`) y Sprint 3 (`v1.0`) cerrados (Tarjetas 1–29 en «DONE»).**
-  * Implementado en `main`: `Move Set` opcional de hasta 4 ataques, casilla condicional `¿Tiene mote?` (`Antoñito (Pikachu) lvl.100`), diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js`, `.github/workflows/despliegue.yml`, `.github/workflows/release.yml`, etiquetas JSDoc `@listens`, *Deployment Status Events* y *Deployment Checks* en Vercel (`Calidad`, `Tests`, `E2E`, `E2E desplegado`), evidencias reales (`img/pr-comprobaciones.png` e `img/vercel-retenido.png`) y Release `v1.0`.
+  * Implementado en `main`: `Move Set` opcional de hasta 4 ataques, casilla condicional `¿Tiene mote?` (`Antoñito (Pikachu) lvl.100`), diálogo unificado `👁 Ver` con notas de aventura (`validarNotasAventura`), `vercel.json`, `e2e/humo.spec.js`, `.github/workflows/despliegue.yml`, `.github/workflows/release.yml`, etiquetas JSDoc `@listens`, *Deployment Status Events* y *Deployment Checks* en Vercel (`Calidad`, `Tests`, `E2E`), evidencias reales (`img/pr-comprobaciones.png` e `img/vercel-retenido.png`) y Release `v1.0`.
 
 ---
 
