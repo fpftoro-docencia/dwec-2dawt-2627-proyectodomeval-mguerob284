@@ -492,7 +492,7 @@ El archivo `.github/workflows/ci.yml` implementa el flujo completo de tres etapa
 
 | Evidencia | Enlace | Captura |
 |-----------|--------|---------|
-| *Pull request* con su vista previa y `E2E desplegado` | <!-- enlace a la pull request --> | `img/pr-comprobaciones.png` |
+| *Pull request* con su vista previa y `E2E desplegado` | [PR #5](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5) (`https://pokememories-git-feature-sprint-3-cierre-manuel-guerrero.vercel.app`) | `img/pr-comprobaciones.png` |
 | Versión retenida por Vercel | <!-- enlace a la ejecución en rojo --> | `img/vercel-retenido.png` |
 | Release `v1.0` | <!-- enlace a la Release --> | — |
 
@@ -532,6 +532,6 @@ Se utiliza integración mediante ***merge* en Pull Request** para conservar ínt
 | `feature/sprint-1-autenticacion` | Páginas base, usuarios, sesión, roles, login, registro, avisos, tests unitarios y CI paso 1 | [PR #2](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/2) |
 | `feature/sprint-2-ficha-admin-validacion` | CRUD completo, vitrina de recuerdos, carátulas oficiales, grupos dinámicos, zona admin, validación accesible, pirámide de tests y CI paso 2 | Fusión directa en `main` (Sprint 2) |
 | `feature/sprint-3-moveset-y-mejoras` | Move Set de 4 ataques, vista Ver con notas de aventura, `vercel.json`, `e2e/humo.spec.js` y workflows `despliegue.yml` / `release.yml` | [PR #3](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/3) |
-| `feature/sprint-3-cierre` | JSDoc `@listens`, actualización completa de `README.md`, `blog/README.md` y `CONTEXTO.md` | En curso |
+| `feature/sprint-3-cierre` | JSDoc `@listens`, actualización completa de `README.md`, `blog/README.md` y `CONTEXTO.md` | [PR #4](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/4) y [PR #5](https://github.com/fpftoro-docencia/dwec-2dawt-2627-proyectodomeval-mguerob284/pull/5) |
 
 **Versión de entrega:** `v1.0`
